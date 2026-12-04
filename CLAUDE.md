@@ -31,7 +31,8 @@ All Rust (Cargo workspace), Postgres, YAML job definitions, React UI, MCP via `r
 ## Build & test
 _Set up in Block 1._ `scripts/check.sh` will be the one check that must pass after
 every change (fmt, clippy `-D warnings`, tests, docs, cargo-deny). Until then:
-`scripts/tests/commit-msg-lint.test.sh` tests the commit linter.
+run each `scripts/tests/*.test.sh` (commit linter, commit guard hook) after changing
+repo tooling.
 
 ## Layout
 - `crates/` (Block 1): `core` (shared domain/protocol types), `controller`, `runner`,
