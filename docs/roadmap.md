@@ -59,6 +59,33 @@ step checklist under it (see `feature-development` skill).
    `backup/pre-rewrite` branch before the first push. From Block 3 on, CI also
    builds the runner for Windows.
    *See:* a PR showing all checks and the SonarQube quality gate.
+
+   **Steps** (approved 2026-12-04):
+   - [x] 2.1 History review before going public: message-only rewrite so every
+     commit has one `Signed-off-by`, last (six had a duplicate, eight had it before
+     `Co-Authored-By`), verify every tree is unchanged, scan all history for secrets/private notes/emails, delete
+     `backup/pre-rewrite`. *See:* each commit has one `Signed-off-by`, last.
+   - [ ] 2.2 Single source for tool versions: `scripts/tool-versions.env`
+     (cargo-deny, later cargo-llvm-cov), read by `check.sh`, CI, and referenced
+     from `CONTRIBUTING.md`. Add `shellcheck` over all repo shell scripts to
+     `check.sh`. *See:* `check.sh` still passes; a bad script fails it.
+   - [ ] 2.3 CI workflow (`.github/workflows/ci.yml`): `check.sh` on Linux (pinned
+     toolchain via `rustup toolchain install`, cargo caching); tooling tests on
+     Linux, macOS, Windows. Actions pinned to SHAs, `permissions: contents: read`.
+   - [ ] 2.4 Commit-lint + DCO workflow: every PR commit through
+     `scripts/commit-msg-lint.sh`, `Signed-off-by` must match the author.
+   - [ ] 2.5 Dependabot (`cargo`, `github-actions`), Conventional-Commit prefixes.
+   - [ ] 2.6 Create the public GitHub repo and push `main` (your go-ahead first);
+     repo settings: rebase merging only, auto-delete merged branches.
+     *See:* CI runs green on `main` on GitHub.
+   - [ ] 2.7 SonarQube Cloud (you create the project + `SONAR_TOKEN` secret):
+     `sonar-project.properties`, CI job with Clippy JSON + LCOV via
+     `cargo-llvm-cov`, official scan action. Lands as the first PR.
+     *See:* the PR shows all checks and the quality gate.
+   - [ ] 2.8 Ruleset on `main` from a checked-in JSON
+     (`.github/rulesets/main.json`, applied with `gh api`): no deletion/force push,
+     PR required, required checks, linear history.
+   - [ ] 2.9 Docs: `docs/workflow.md`, `CONTRIBUTING.md`, roadmap → Done, demo.
 3. [ ] **Runner runs one step locally.** Spawns a command, streams stdout/stderr live,
    reports exit code. *See:* a Python and a shell step print live in the terminal.
 4. [ ] **Controller ↔ runner link.** Runner registers with the controller (gRPC stream);
@@ -257,5 +284,8 @@ step checklist under it (see `feature-development` skill).
   the pinned toolchain.
 - 2026-12-04 — **CLI parsing: `clap`** (derive feature) for all three binaries.
   Considered `argh` (smaller, fewer features) and hand-rolled parsing.
+- 2026-12-04 — **Tool versions in one file:** `scripts/tool-versions.env`, read by
+  `check.sh` and CI; docs point to it instead of repeating versions.
+- 2026-12-04 — **shellcheck** lints every repo shell script, in `check.sh` and CI.
 - 2026-12-03 — **Pace:** slow, reviewable increments; the user reviews code and may
   pivot decisions. Each building block must end in something visibly running.
