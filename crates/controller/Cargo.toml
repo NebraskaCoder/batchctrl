@@ -1,0 +1,19 @@
+[package]
+name = "batchctrl-controller"
+description = "The batchctrl controller: owns run state and coordinates runners."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "batchctrl-controller"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+clap.workspace = true

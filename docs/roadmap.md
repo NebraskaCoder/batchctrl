@@ -35,7 +35,7 @@ step checklist under it (see `feature-development` skill).
      license, repository, `rust-version`), `[workspace.lints]` per
      `docs/coding-standards.md` §11, `[workspace.dependencies]`; first member
      `crates/core` (library, crate docs only). *See:* `cargo build`, `cargo doc --open`.
-   - [ ] 1.4 Binary crates `crates/controller`, `crates/runner`, `crates/cli`, each
+   - [x] 1.4 Binary crates `crates/controller`, `crates/runner`, `crates/cli`, each
      with crate docs and a minimal `--help` (argument parsing via `clap`).
      *See:* `cargo run -p batchctrl-runner -- --help`.
    - [ ] 1.5 `deny.toml` for `cargo-deny` (advisories, licenses compatible with
