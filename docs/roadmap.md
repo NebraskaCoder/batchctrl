@@ -29,7 +29,9 @@ step checklist under it (see `feature-development` skill).
    commit; tooling tests on Linux/macOS/Windows; SonarQube Cloud (`cargo
    sonar-scanner`, Clippy JSON via `sonar.rust.clippyReport.reportPaths`, LCOV
    coverage via `cargo-llvm-cov` and `sonar.rust.lcov.reportPaths`). Branch ruleset on
-   `main` (see `docs/workflow.md`); rebase merging only; Dependabot.
+   `main` (see `docs/workflow.md`); rebase merging only; Dependabot. Delete the local
+   `backup/pre-rewrite` branch before the first push. From Block 3 on, CI also builds
+   the runner for Windows.
    *See:* a PR showing all checks and the SonarQube quality gate.
 3. [ ] **Runner runs one step locally.** Spawns a command, streams stdout/stderr live,
    reports exit code. *See:* a Python and a shell step print live in the terminal.
@@ -65,6 +67,9 @@ step checklist under it (see `feature-development` skill).
     per-step containers via Docker, then Kubernetes Jobs; custom step images.
 15. [ ] **Runner packaging.** RPM/DEB (`cargo-deb`, `cargo-generate-rpm`, systemd unit),
     static musl container image.
+16. [ ] **Windows runner.** Windows process executor (Job Objects for cancel, pause
+    semantics without suspend), PowerShell/`.exe` steps, Windows Service, MSI/winget
+    packaging. *See:* a job running steps on a Windows runner, cancelled cleanly.
 
 ## Phase 2: AI agent
 - [ ] **Agent core** (`agent` crate): optional, disabled unless enabled *and* a provider
@@ -214,7 +219,8 @@ step checklist under it (see `feature-development` skill).
 - 2026-12-04 — **Dev platforms:** macOS, Linux, Windows (Git Bash or WSL2). Tooling is
   bash 3.2+ and `jq`; `.gitattributes` forces LF; CI tests tooling on all three.
   Fallback if bash becomes a burden: a Rust `cargo xtask`.
-- 2026-12-04 — **Windows runners:** proposed, not yet confirmed — see the open question
-  in `docs/architecture.md`.
+- 2026-12-04 — **Windows runners: yes**, shipped after Linux packaging (Block 16).
+  OS-specific process handling behind the `Executor` trait; CI builds the runner for
+  Windows from Block 3 on so it stays portable. Details in `docs/architecture.md`.
 - 2026-12-03 — **Pace:** slow, reviewable increments; the user reviews code and may
   pivot decisions. Each building block must end in something visibly running.
