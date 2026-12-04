@@ -11,8 +11,8 @@ individual steps). Early stage.
 - The user is a senior engineer new to Rust: explain non-obvious Rust choices briefly.
 
 ## Status
-Stack chosen: all Rust (Cargo workspace: `core`, `controller`, `runner`), Postgres
-(pending confirmation), React UI. No code yet. Before making architectural choices,
+Stack chosen: all Rust (Cargo workspace: `core`, `controller`, `runner`, `cli`),
+Postgres, YAML job definitions, React UI, MCP via `rmcp`. No code yet. Before making architectural choices,
 confirm with the user, then record the decision in `docs/roadmap.md` under
 "Notes / decisions" and update this file.
 
@@ -30,6 +30,9 @@ _TBD in Block 1._ Only `docs/` exists so far.
 - State is durable and authoritative: every job/step state transition is persisted
   before it takes effect, so pause/resume/rerun survive orchestrator restarts.
 - Reruns create new attempts; they never overwrite history.
+- API-first: every capability is one operation in the controller's operation catalog.
+  HTTP API, CLI, MCP, UI, and the (phase 2) AI agent are clients of it; none bypass it.
+  Every state transition records its actor.
 - Domain terms (job, step, run, attempt) and state machine → `docs/architecture.md`.
   Use those terms consistently in code and docs.
 
