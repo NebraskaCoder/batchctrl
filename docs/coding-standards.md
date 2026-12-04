@@ -147,6 +147,11 @@ Security is a design requirement for every change (see `CLAUDE.md`).
 - Prefer well-maintained, widely used crates. Adding a new dependency is a decision
   for the maintainer: say what it's for and what alternatives exist.
 - Enable only the features needed.
+- **Use the current release.** A new dependency (crate, npm package, GitHub Action,
+  tool) starts at its latest stable release, checked in its registry when it is
+  added, never a version recalled from memory or copied from an old example.
+  Pre-releases (alpha, beta, RC) only with a concrete need and the maintainer's
+  approval of that specific version.
 
 ## 10. Formatting and naming
 - `rustfmt` with the repo's `rustfmt.toml`; a Claude Code hook formats each `.rs`
