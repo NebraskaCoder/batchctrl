@@ -34,6 +34,13 @@ Phase 2 adds `pending → gating → queued | rejected` when a pre-run gate is c
   process, Docker, Kubernetes Jobs (phase 1); cloud batch services and raw cloud
   compute (phase 3, multi-provider). Cloud executors run inside the user's cloud, so
   credentials stay there.
+- **Windows runners** (decided 2026-12-04): supported, shipped after Linux packaging.
+  Windows differs where the runner is most sensitive: no POSIX signals (cancel uses
+  Job Objects to stop a whole process tree), no clean process suspend for pause,
+  steps are `.exe`/PowerShell, Windows containers are niche, and packaging is
+  MSI/winget plus a Windows Service. So OS-specific process handling lives behind the
+  `Executor` trait from the start, and CI builds the runner for Windows from its first
+  block so the code stays portable.
 
 ### Step execution modes (decided 2026-12-03)
 The runner supports three ways to execute a step; the step contract must work the same
@@ -92,14 +99,6 @@ in all of them.
   later DB and pinned HTTP). The version/hash used is recorded per run/invocation.
 
 ## Open questions
-- **Windows runners** _(proposed: yes, after Linux packaging)_. Rust builds for
-  Windows, so the runner can too, but Windows differs where the runner is most
-  sensitive: no POSIX signals (cancel needs Job Objects to stop a whole process
-  tree), no clean suspend for pause, steps are `.exe`/PowerShell rather than shell
-  scripts, Windows containers are niche, and packaging is MSI/winget plus a Windows
-  Service. Proposal: keep OS-specific process handling behind the `Executor` trait
-  from the start, build (not ship) the runner for Windows in CI so the code stays
-  portable, and ship Windows runners after Linux packaging. Needs the user's decision.
 - _None blocking phase 1._ Later: DAG semantics; runner-side agent.
 - Exact secrets model (needed for redaction before phase 2).
 - Agent skills: global only, or can a job definition bundle/reference its own skills?
