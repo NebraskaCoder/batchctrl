@@ -1,0 +1,7 @@
+# Clippy configuration. The lint levels live in the root Cargo.toml
+# ([workspace.lints.clippy]); this file only tunes how some lints behave.
+
+# Tests may unwrap, expect, and panic: a failing assertion should fail loudly.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true

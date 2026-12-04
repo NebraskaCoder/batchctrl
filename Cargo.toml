@@ -1,0 +1,43 @@
+# Workspace root: lists the member crates and holds the settings they share.
+# This file is not a package itself. See docs/coding-standards.md for the rules
+# the lints below enforce.
+[workspace]
+resolver = "3"
+members = ["crates/core"]
+
+# Inherited by member crates with `<key>.workspace = true`.
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# Keep in step with the toolchain pinned in rust-toolchain.toml.
+rust-version = "1.100"
+license = "Apache-2.0"
+repository = "https://github.com/NebraskaCoder/batchctrl"
+# Nothing is published to crates.io (yet); this prevents accidental publishing.
+publish = false
+
+# Dependency versions live only here; crates use `dep = { workspace = true }`.
+[workspace.dependencies]
+
+# Lints shared by every crate (each crate opts in with `[lints] workspace = true`).
+[workspace.lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+
+[workspace.lints.clippy]
+# The whole pedantic group, as warnings (scripts/check.sh turns warnings into
+# errors). `priority = -1` applies the group first so the single-lint settings
+# below override it. Allow a noisy pedantic lint here, with the reason, rather
+# than silencing it in code.
+pedantic = { level = "warn", priority = -1 }
+missing_errors_doc = "deny"
+missing_panics_doc = "deny"
+# No panicking shortcuts outside tests (clippy.toml allows them in tests).
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
