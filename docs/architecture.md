@@ -28,14 +28,22 @@
   thin helpers over that contract.
 - Logs and outputs are captured per attempt.
 
+### Step execution modes (decided 2026-12-03)
+The runner supports three ways to execute a step; the step contract must work the same
+in all of them.
+- **Process mode:** the runner spawns the step as a local process on its host or inside
+  its own container. Language runtimes come from the host or a "fat" runner image.
+- **Container mode:** the runner launches a separate container per step, via the Docker
+  API or as a Kubernetes Job. The step declares its image.
+- **Custom images:** steps may name any user-provided image (container mode), and users
+  may build custom runner images on top of the base runner image (process mode).
+
 ## Open questions
-- Implementation language/stack for the orchestrator and UI.
 - How job definitions are authored (YAML/JSON, code, UI).
-- Step isolation: local process, container, remote worker?
 - Persistence store. (Leaning Postgres: realtime plan relies on `LISTEN/NOTIFY`.)
 - Step dependency model: linear vs. DAG.
 - Visibility surface: CLI, web UI, API — which first? (UI will be React talking to the
   controller's API; question is what ships first.)
 
-Settled: runners ↔ controller only; controller is sole DB writer and serves the API +
-realtime stream. See `docs/roadmap.md` → Notes / decisions.
+Settled: all Rust (controller + runner); runners ↔ controller only; controller is sole
+DB writer and serves the API + realtime stream; step execution modes above. See `docs/roadmap.md` → Notes / decisions.

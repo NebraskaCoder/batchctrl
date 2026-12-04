@@ -2,19 +2,26 @@
 
 A batch job orchestrator: runs jobs made of steps written in multiple languages, with full
 visibility (status, logs, history) and control (pause, resume, cancel, rerun a job or
-individual steps). Early stage. Work in small, incremental changes.
+individual steps). Early stage.
+
+## How we work
+- Move slowly in small building blocks (see `docs/roadmap.md`). The user reviews every
+  change and may pivot decisions; keep diffs small enough to review in one sitting.
+- Each block ends in something the user can run and watch (live runs), not just tests.
+- The user is a senior engineer new to Rust: explain non-obvious Rust choices briefly.
 
 ## Status
-Greenfield: no code, stack, or tooling chosen yet. Before making architectural or stack
-choices, confirm with the user, then record the decision in `docs/roadmap.md` under
+Stack chosen: all Rust (Cargo workspace: `core`, `controller`, `runner`), Postgres
+(pending confirmation), React UI. No code yet. Before making architectural choices,
+confirm with the user, then record the decision in `docs/roadmap.md` under
 "Notes / decisions" and update this file.
 
 ## Build & test
-_TBD once the stack is chosen._ Add the real build, test, and lint commands here, plus
-the one check that must pass after every change.
+_TBD in Block 1._ Planned check after every change:
+`cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test`.
 
 ## Layout
-_TBD._ Only `docs/` exists so far.
+_TBD in Block 1._ Only `docs/` exists so far.
 
 ## Core principles
 - Language-agnostic execution: steps run as external processes/runtimes, never assume
