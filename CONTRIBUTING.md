@@ -1,0 +1,83 @@
+# Contributing to batchctrl
+
+Thanks for your interest! batchctrl is in early development; the plan lives in
+[`docs/roadmap.md`](docs/roadmap.md). Before starting on something sizable, open an
+issue to discuss it so it fits the plan.
+
+## Setup
+Supported development platforms: macOS, Linux, and Windows (Git for Windows /
+Git Bash, or WSL2).
+
+Prerequisites:
+- Git, and bash 3.2 or newer (included with Git for Windows)
+- [`jq`](https://jqlang.org/) (`brew install jq`, `apt install jq`,
+  `winget install jqlang.jq`)
+- Rust via [rustup](https://rustup.rs/) (the toolchain version is pinned in the repo
+  once the workspace exists)
+
+After cloning, enable the repo's git hooks once:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+## How we work
+- Development workflow (planning, branches, PRs, CI): [`docs/workflow.md`](docs/workflow.md)
+- Coding standards (docs, small files, reuse, errors, security, tests):
+  [`docs/coding-standards.md`](docs/coding-standards.md)
+- Design and domain terms: [`docs/architecture.md`](docs/architecture.md)
+
+Using Claude Code? The repo ships skills for this workflow: `feature-development`,
+`commit`, and `handoff` (in `.claude/skills/`), plus hooks that format Rust files and
+route commits through the `commit` skill.
+
+## Commit messages
+We use [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(<scope>): <summary>
+
+<body: what and why>
+
+Signed-off-by: Your Name <you@example.com>
+```
+
+- **type**: `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `build`, `ci`,
+  `chore`, `revert`, `style`
+- **scope** (optional, lowercase): `core`, `controller`, `runner`, `cli`, `agent`,
+  `web`, `docs`, `ci`, `deps`, `repo`, `claude`
+- Header at most 72 characters, imperative mood, no trailing period. Use `!` after
+  the type/scope for breaking changes.
+- One logical change per commit; the body explains why.
+
+The git hook and CI validate this with `scripts/commit-msg-lint.sh`.
+
+## Developer Certificate of Origin (DCO)
+Every commit must be signed off. By signing off you certify the
+[Developer Certificate of Origin](https://developercertificate.org/): that you wrote
+the contribution or otherwise have the right to submit it under the project's
+license. Sign off with:
+
+```bash
+git commit -s
+```
+
+The `Signed-off-by` email must match the commit's author email. CI checks every
+commit in a pull request. To fix a missing sign-off on your last commit:
+`git commit --amend -s --no-edit`, then force-push your branch.
+
+## AI-assisted contributions
+AI assistance is welcome, under the same standards as all code: you are responsible
+for every line you submit, you must understand and be able to explain it, and the
+sign-off is your certification, not the tool's. Add a `Co-Authored-By` trailer for
+the AI tool you used.
+
+## Pull requests
+- Branch from `main` (`<type>/<short-topic>`), keep PRs focused and reviewable.
+- Describe what changed, why, and how to see it working.
+- All checks must pass: CI, commit lint/DCO, and the SonarQube Cloud quality gate.
+- PRs are merged with rebase merging, so each commit should stand on its own.
+
+## License
+By contributing, you agree that your contributions are licensed under the
+[Apache License, Version 2.0](LICENSE).
