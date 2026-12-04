@@ -5,8 +5,7 @@
 
 ## ▶ Start here (next session)
 **Task: Block 1 (workspace + tooling).** All phase-1 design questions are settled (see
-Notes / decisions). Open, non-blocking: license and contributor terms (decide before
-the repo goes public or accepts outside contributions). After Block 1, fill in Build & test and Layout in `CLAUDE.md`.
+Notes / decisions). After Block 1, fill in Build & test and Layout in `CLAUDE.md`.
 
 ## Done
 - [x] Project memory scaffolded (`CLAUDE.md`, `docs/`) — 2026-10-11
@@ -162,5 +161,19 @@ and watch. Order may change as decisions pivot.
   The runner runs inside the user's cloud and calls its APIs there, so cloud
   credentials never leave the user's account and runners still talk only to the
   controller.
+- 2026-12-03 — **License: Apache-2.0.**
+- 2026-12-03 — **Public repo, CI on GitHub Actions.** Everything in the repo and its
+  history is public from then on.
+- 2026-12-03 — **AI-assistance disclosure** in `README.md`: built with Claude Code, a
+  human maintainer owns design and reviews every change; AI-assisted commits carry a
+  `Co-Authored-By` trailer.
+- 2026-12-03 — **Roadmap stays in the repo** (`docs/roadmap.md`) as the source of truth
+  for plan and decisions; it is versioned with the code and read at the start of every
+  session. Once the repo is public, individual work items may also become GitHub
+  Issues linked from here.
+- 2026-12-03 — **One repo (monorepo):** Cargo workspace, React UI (`web/`), packaging,
+  docs, and later the Helm chart live together, so protocol/API changes and both sides
+  of them land in one commit and one CI run. Generated language clients may get their
+  own repos later if their ecosystems require it.
 - 2026-12-03 — **Pace:** slow, reviewable increments; the user reviews code and may
   pivot decisions. Each building block must end in something visibly running.

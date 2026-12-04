@@ -93,7 +93,7 @@ in all of them.
 
 ## Open questions
 - _None blocking phase 1._ Later: DAG semantics; runner-side agent.
-- License and contributor terms (before going public / accepting contributions).
+- Contributor terms (DCO sign-off proposed) before accepting outside contributions.
 - Exact secrets model (needed for redaction before phase 2).
 - Agent skills: global only, or can a job definition bundle/reference its own skills?
   Config file format (YAML for consistency with job definitions?).
