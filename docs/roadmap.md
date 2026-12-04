@@ -31,7 +31,7 @@ step checklist under it (see `feature-development` skill).
      Machine setup only, nothing to commit. *See:* `cargo --version`.
    - [x] 1.2 `rust-toolchain.toml` (pinned stable version + components) and
      `rustfmt.toml` (edition 2024). *See:* `rustup show` picks up the pin.
-   - [ ] 1.3 Root `Cargo.toml` workspace: `[workspace.package]` (edition 2024,
+   - [x] 1.3 Root `Cargo.toml` workspace: `[workspace.package]` (edition 2024,
      license, repository, `rust-version`), `[workspace.lints]` per
      `docs/coding-standards.md` §11, `[workspace.dependencies]`; first member
      `crates/core` (library, crate docs only). *See:* `cargo build`, `cargo doc --open`.
@@ -46,13 +46,14 @@ step checklist under it (see `feature-development` skill).
      "Start here" → Block 2. Demo.
 2. [ ] **GitHub + CI + quality gates.** Create the public repo and push (history
    reviewed first; remove the duplicate `Signed-off-by` trailers in commits made
-   before the commit-skill fix, a message-only rewrite). GitHub Actions: `scripts/check.sh`; commit lint + DCO on every PR
-   commit; tooling tests on Linux/macOS/Windows; SonarQube Cloud (`cargo
-   sonar-scanner`, Clippy JSON via `sonar.rust.clippyReport.reportPaths`, LCOV
-   coverage via `cargo-llvm-cov` and `sonar.rust.lcov.reportPaths`). Branch ruleset on
-   `main` (see `docs/workflow.md`); rebase merging only; Dependabot. Delete the local
-   `backup/pre-rewrite` branch before the first push. From Block 3 on, CI also builds
-   the runner for Windows.
+   before the commit-skill fix, a message-only rewrite). GitHub Actions:
+   `scripts/check.sh`; commit lint + DCO on every PR commit; tooling tests on
+   Linux/macOS/Windows; SonarQube Cloud (`cargo sonar-scanner`, Clippy JSON via
+   `sonar.rust.clippyReport.reportPaths`, LCOV coverage via `cargo-llvm-cov` and
+   `sonar.rust.lcov.reportPaths`). Branch ruleset on `main` (see
+   `docs/workflow.md`); rebase merging only; Dependabot. Delete the local
+   `backup/pre-rewrite` branch before the first push. From Block 3 on, CI also
+   builds the runner for Windows.
    *See:* a PR showing all checks and the SonarQube quality gate.
 3. [ ] **Runner runs one step locally.** Spawns a command, streams stdout/stderr live,
    reports exit code. *See:* a Python and a shell step print live in the terminal.
