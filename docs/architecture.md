@@ -92,8 +92,15 @@ in all of them.
   later DB and pinned HTTP). The version/hash used is recorded per run/invocation.
 
 ## Open questions
+- **Windows runners** _(proposed: yes, after Linux packaging)_. Rust builds for
+  Windows, so the runner can too, but Windows differs where the runner is most
+  sensitive: no POSIX signals (cancel needs Job Objects to stop a whole process
+  tree), no clean suspend for pause, steps are `.exe`/PowerShell rather than shell
+  scripts, Windows containers are niche, and packaging is MSI/winget plus a Windows
+  Service. Proposal: keep OS-specific process handling behind the `Executor` trait
+  from the start, build (not ship) the runner for Windows in CI so the code stays
+  portable, and ship Windows runners after Linux packaging. Needs the user's decision.
 - _None blocking phase 1._ Later: DAG semantics; runner-side agent.
-- Contributor terms (DCO sign-off proposed) before accepting outside contributions.
 - Exact secrets model (needed for redaction before phase 2).
 - Agent skills: global only, or can a job definition bundle/reference its own skills?
   Config file format (YAML for consistency with job definitions?).

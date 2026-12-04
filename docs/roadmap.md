@@ -4,52 +4,66 @@
 > note decisions, adjust next steps.
 
 ## ▶ Start here (next session)
-**Task: Block 1 (workspace + tooling).** All phase-1 design questions are settled (see
-Notes / decisions). After Block 1, fill in Build & test and Layout in `CLAUDE.md`.
+**Task: Block 1, step 1 — install Rust and plan the workspace.** Use the
+`feature-development` skill: write Block 1's step checklist below, get it approved,
+then go one step at a time. Rust is not installed yet (`rustup` first).
 
 ## Done
 - [x] Project memory scaffolded (`CLAUDE.md`, `docs/`) — 2026-10-11
 - [x] Stack and phase-1 design decided (Rust, YAML, Postgres, API-first) — 2026-12-03
+- [x] Repo conventions: license, README, coding standards, workflow, contributor
+  guide, Claude Code skills/hooks/rules, commit linter + git hook — 2026-12-04
 
 ## Phase 1: building blocks (one at a time, each ends in something visible)
 Each block is small enough to review in one sitting and ends with a demo you can run
-and watch. Order may change as decisions pivot.
+and watch. Order may change as decisions pivot. Before starting a block, write its
+step checklist under it (see `feature-development` skill).
 
-1. [ ] **Workspace + tooling.** Cargo workspace (`core`, `controller`, `runner`, `cli`),
-   fmt/clippy/test passing, CI. *See:* `cargo run -p runner -- --help`.
-2. [ ] **Runner runs one step locally.** Spawns a command, streams stdout/stderr live,
+1. [ ] **Workspace + local tooling.** Install Rust (rustup); `rust-toolchain.toml`;
+   Cargo workspace in `crates/` (`core`, `controller`, `runner`, `cli`) with crate
+   docs; `[workspace.lints]` per `docs/coding-standards.md`; `rustfmt.toml`;
+   `deny.toml` (cargo-deny); `scripts/check.sh` as the one check.
+   *See:* `scripts/check.sh` passes; `cargo run -p runner -- --help`; `cargo doc --open`.
+2. [ ] **GitHub + CI + quality gates.** Create the public repo and push (history
+   reviewed first). GitHub Actions: `scripts/check.sh`; commit lint + DCO on every PR
+   commit; tooling tests on Linux/macOS/Windows; SonarQube Cloud (`cargo
+   sonar-scanner`, Clippy JSON via `sonar.rust.clippyReport.reportPaths`, LCOV
+   coverage via `cargo-llvm-cov` and `sonar.rust.lcov.reportPaths`). Branch ruleset on
+   `main` (see `docs/workflow.md`); rebase merging only; Dependabot.
+   *See:* a PR showing all checks and the SonarQube quality gate.
+3. [ ] **Runner runs one step locally.** Spawns a command, streams stdout/stderr live,
    reports exit code. *See:* a Python and a shell step print live in the terminal.
-3. [ ] **Controller ↔ runner link.** Runner registers with the controller (gRPC stream);
+4. [ ] **Controller ↔ runner link.** Runner registers with the controller (gRPC stream);
    controller dispatches a step; logs stream back. *See:* logs appear live in the
    controller's terminal, from a separate runner process.
-4. [ ] **Job definitions.** Load a YAML job of 2+ steps in different languages and run it
+5. [ ] **Job definitions.** Load a YAML job of 2+ steps in different languages and run it
    end to end. Definitions load through a definition-source trait (file backend only
    for now). *See:* steps run in order, each log-streamed.
-5. [ ] **Durable state.** Postgres: runs / step runs / attempts, each transition persisted
+6. [ ] **Durable state.** Postgres: runs / step runs / attempts, each transition persisted
    before it takes effect, with the acting actor recorded. Each run snapshots its
    resolved definition (version + params + overrides). Organization scope on every
    row and team ownership of definitions (single default org/team for now). *See:* kill the controller mid-run, restart,
    state is intact.
-6. [ ] **HTTP API + CLI.** Operation catalog exposed as an HTTP API (OpenAPI spec), API
+7. [ ] **HTTP API + CLI.** Operation catalog exposed as an HTTP API (OpenAPI spec), API
    tokens with scopes, `batchctrl` CLI as a pure API client (`--json`). *See:* start a
    job and tail its logs from the CLI, and via `curl`.
-7. [ ] **MCP server.** `/mcp` (streamable HTTP, `rmcp`) with tools generated from the
+8. [ ] **MCP server.** `/mcp` (streamable HTTP, `rmcp`) with tools generated from the
    operation catalog; `batchctrl mcp` stdio bridge. *See:* Claude Code starts a job
    and reads its logs through MCP.
-8. [ ] **Live view.** Realtime stream (`LISTEN/NOTIFY` → SSE/WebSocket); minimal React
+9. [ ] **Live view.** Realtime stream (`LISTEN/NOTIFY` → SSE/WebSocket); minimal React
    page. *See:* a run updating in the browser.
-9. [ ] **Outbound webhooks.** Subscriptions to controller events; signed (HMAC +
+10. [ ] **Outbound webhooks.** Subscriptions to controller events; signed (HMAC +
    timestamp), retried with backoff, delivered from a durable outbox, delivery log
    visible via API/CLI/MCP. *See:* a run's events arrive at a local test receiver.
-10. [ ] **Pause / resume / cancel** — through API, CLI, and MCP at once.
-11. [ ] **Rerun:** whole run, from a step, single step (new attempts, history kept).
-12. [ ] **Organizations, teams, users.** User accounts, org and team membership,
+11. [ ] **Pause / resume / cancel** — through API, CLI, and MCP at once.
+12. [ ] **Rerun:** whole run, from a step, single step (new attempts, history kept).
+13. [ ] **Organizations, teams, users.** User accounts, org and team membership,
     team-owned job definitions and (later) agent configs, permissions/scopes granted
     per team; tokens belong to a user or a team service account. *See:* two teams in
     one org, each seeing and controlling only its own jobs.
-13. [ ] **Executor abstraction + containers.** Runner `Executor` trait (process first);
+14. [ ] **Executor abstraction + containers.** Runner `Executor` trait (process first);
     per-step containers via Docker, then Kubernetes Jobs; custom step images.
-14. [ ] **Runner packaging.** RPM/DEB (`cargo-deb`, `cargo-generate-rpm`, systemd unit),
+15. [ ] **Runner packaging.** RPM/DEB (`cargo-deb`, `cargo-generate-rpm`, systemd unit),
     static musl container image.
 
 ## Phase 2: AI agent
@@ -103,7 +117,7 @@ and watch. Order may change as decisions pivot.
   types across two toolchains, and a single-binary controller is easier to self-host.
 - 2026-12-03 — **Workspace:** one Cargo workspace: `core` (shared domain + protocol
   types), `controller`, `runner`, `cli` (phase 2 adds `agent`). Frontend types generated from Rust (`ts-rs` or
-  OpenAPI via `utoipa`, choose when Block 6/8 starts).
+  OpenAPI via `utoipa`, choose when Block 7/9 starts).
 - 2026-12-03 — **Runner distribution:** RPM/DEB packages (aim: open source, eventually
   package repos) and container images (Docker/Kubernetes).
 - 2026-12-03 — **Step execution modes: support all three** (see `docs/architecture.md`
@@ -175,5 +189,32 @@ and watch. Order may change as decisions pivot.
   docs, and later the Helm chart live together, so protocol/API changes and both sides
   of them land in one commit and one CI run. Generated language clients may get their
   own repos later if their ecosystems require it.
+- 2026-12-04 — **One repo** confirmed; **DCO sign-off** required on every commit
+  (`git commit -s`), checked in CI against the author email. No CLA.
+- 2026-12-04 — **Commit format: Conventional Commits** with crate/area scopes, header
+  ≤ 72 chars. One linter (`scripts/commit-msg-lint.sh`) used by the git hook
+  (`.githooks/`), the `commit` skill, and CI. GitHub rulesets can't enforce message
+  format on a personal-account repo (Enterprise-org feature), so a required CI
+  status check enforces it.
+- 2026-12-04 — **GitHub rulesets** (not classic branch protection) on `main`: no
+  deletion/force push, PR required, required status checks, linear history; **rebase
+  merging only** so each validated, signed-off commit lands intact.
+- 2026-12-04 — **SonarQube Cloud** as soon as the repo is public (Block 2). Rust is
+  supported: `cargo sonar-scanner`, Clippy JSON import, LCOV coverage.
+- 2026-12-04 — **Coding standards** (`docs/coding-standards.md`): rustdoc on every
+  public item (lint-enforced), small single-purpose files, reuse/extract on second
+  use, typed errors and no panics, security rules, tests with coverage.
+- 2026-12-04 — **Claude Code setup:** skills `feature-development`, `commit` (the only
+  way to commit; a PreToolUse hook blocks raw `git commit` and `--no-verify`),
+  `handoff`; hooks: session-start orientation, rustfmt after edits; path-scoped rules
+  for Rust and GitHub workflows.
+- 2026-12-04 — **Sessions:** one segment of work per session; hand off before
+  switching topics or well before ~400k tokens. Handoffs in `temp/handoffs/`
+  (git-ignored; only `temp/README.md` is tracked).
+- 2026-12-04 — **Dev platforms:** macOS, Linux, Windows (Git Bash or WSL2). Tooling is
+  bash 3.2+ and `jq`; `.gitattributes` forces LF; CI tests tooling on all three.
+  Fallback if bash becomes a burden: a Rust `cargo xtask`.
+- 2026-12-04 — **Windows runners:** proposed, not yet confirmed — see the open question
+  in `docs/architecture.md`.
 - 2026-12-03 — **Pace:** slow, reviewable increments; the user reviews code and may
   pivot decisions. Each building block must end in something visibly running.
