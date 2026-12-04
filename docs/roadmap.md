@@ -4,8 +4,9 @@
 > note decisions, adjust next steps.
 
 ## ▶ Start here (next session)
-**Task: choose the stack and scope the MVP.** Work through the "Open questions" in
-`docs/architecture.md` with the user. Record each answer under Notes / decisions, then
+**Task: choose the stack and scope the MVP.** First, the user picks the implementation
+language (see the pending note under Notes / decisions). Then work through the remaining
+"Open questions" in `docs/architecture.md` with the user. Record each answer under Notes / decisions, then
 fill in Build & test and Layout in `CLAUDE.md`.
 
 ## Done
@@ -26,4 +27,12 @@ fill in Build & test and Layout in `CLAUDE.md`.
 - [ ] Notifications
 
 ## Notes / decisions
-- _None yet._
+- 2026-10-12 — **Topology:** runners talk only to the controller; the controller is the
+  single writer to the database. React frontend for the UI.
+- 2026-10-12 — **One backend:** the controller serves the HTTP API and the realtime
+  event stream (WebSocket/SSE) directly; no separate Node backend/BFF for now.
+- 2026-10-12 — **Realtime:** start with Postgres `LISTEN/NOTIFY` fanned out over
+  WebSocket; add NATS/Redis only if outgrown.
+- _Pending:_ implementation language for controller/runner. Ranked shortlist from the
+  2026-10-12 discussion: Rust (recommended), Go, TypeScript; Rust runner + TS controller
+  split noted as a middle path.

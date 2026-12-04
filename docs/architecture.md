@@ -32,6 +32,10 @@
 - Implementation language/stack for the orchestrator and UI.
 - How job definitions are authored (YAML/JSON, code, UI).
 - Step isolation: local process, container, remote worker?
-- Persistence store.
+- Persistence store. (Leaning Postgres: realtime plan relies on `LISTEN/NOTIFY`.)
 - Step dependency model: linear vs. DAG.
-- Visibility surface: CLI, web UI, API — which first?
+- Visibility surface: CLI, web UI, API — which first? (UI will be React talking to the
+  controller's API; question is what ships first.)
+
+Settled: runners ↔ controller only; controller is sole DB writer and serves the API +
+realtime stream. See `docs/roadmap.md` → Notes / decisions.
