@@ -14,6 +14,7 @@
 
 ## Job/step states _(Proposed)_
 `pending → queued → running → succeeded | failed | cancelled`, plus `paused`.
+Phase 2 adds `pending → gating → queued | rejected` when a pre-run gate is configured.
 
 - **Pause**: no new steps start; in-flight steps either finish (graceful) or are
   suspended if the runtime supports it. Resume continues from the first incomplete step.
@@ -27,6 +28,12 @@
   stdout or files for inputs/outputs, exit code for result). Language SDKs, if any, are
   thin helpers over that contract.
 - Logs and outputs are captured per attempt.
+- Each run snapshots its resolved definition (definition version + params + any
+  overrides) at creation; reruns and audits use the snapshot.
+- **Executors:** the runner executes steps through an `Executor` trait. Backends:
+  process, Docker, Kubernetes Jobs (phase 1); cloud batch services and raw cloud
+  compute (phase 3, multi-provider). Cloud executors run inside the user's cloud, so
+  credentials stay there.
 
 ### Step execution modes (decided 2026-12-03)
 The runner supports three ways to execute a step; the step contract must work the same
@@ -57,10 +64,37 @@ in all of them.
   `run.succeeded`, on-demand via API/MCP) to invocations: which skills, which catalog
   operations/scopes, which provider/model, and the approval policy.
 - **Events:** controller events are one typed enum in `core`. They drive the realtime
-  stream, the audit trail, and (phase 2) agent lifecycle triggers.
+  stream (SSE/WebSocket), webhooks, the audit trail, and (phase 2) agent triggers.
+- **Webhooks:** subscriptions to events, delivered from a durable outbox (event and
+  delivery rows written in the same transaction), HMAC-signed with timestamp, retried
+  with backoff, delivery log queryable. SSRF protections configurable. Payloads never
+  contain secrets.
+- **Organizations and teams:** every row carries an organization scope. Teams within an
+  org own job definitions (and later agent configs); users belong to teams; scopes are
+  granted per team. Tokens belong to a user or a team service account and never cross
+  organizations. A basic install has one default org and team.
+
+## Agent governance (phase 2, proposed)
+- **Pre-run gate:** agent approves/rejects a run in `gating`. Timeout and failure
+  policy per config (default fail closed). Decision + reasoning persisted; humans with
+  the right scope can override (recorded).
+- **Changes to job config:** run-level overrides or new definition versions only, diff
+  stored with the run; owner allowlists modifiable fields; command/image changes always
+  require human approval (prompt-injection → code execution risk).
+- **Webhook interception:** agent may hold, suppress, or enrich a payload; it cannot
+  change destinations.
+- **Usage and cost:** raw token usage per call + computed cost (versioned price table);
+  rollups per run/job/config/day; budgets checked before each call. Agents can never
+  raise their own budgets (human-only scope).
+- **Sessions:** full transcripts by default, secrets redacted before storage and
+  before sending to providers, separate read scope, retention policy, opt-out.
+- **Sources:** configs, skills, and definitions load through one source trait (file;
+  later DB and pinned HTTP). The version/hash used is recorded per run/invocation.
 
 ## Open questions
 - _None blocking phase 1._ Later: DAG semantics; runner-side agent.
+- License and contributor terms (before going public / accepting contributions).
+- Exact secrets model (needed for redaction before phase 2).
 - Agent skills: global only, or can a job definition bundle/reference its own skills?
   Config file format (YAML for consistency with job definitions?).
 

@@ -5,7 +5,8 @@
 
 ## ▶ Start here (next session)
 **Task: Block 1 (workspace + tooling).** All phase-1 design questions are settled (see
-Notes / decisions). After Block 1, fill in Build & test and Layout in `CLAUDE.md`.
+Notes / decisions). Open, non-blocking: license and contributor terms (decide before
+the repo goes public or accepts outside contributions). After Block 1, fill in Build & test and Layout in `CLAUDE.md`.
 
 ## Done
 - [x] Project memory scaffolded (`CLAUDE.md`, `docs/`) — 2026-10-11
@@ -23,42 +24,71 @@ and watch. Order may change as decisions pivot.
    controller dispatches a step; logs stream back. *See:* logs appear live in the
    controller's terminal, from a separate runner process.
 4. [ ] **Job definitions.** Load a YAML job of 2+ steps in different languages and run it
-   end to end. *See:* steps run in order, each log-streamed.
+   end to end. Definitions load through a definition-source trait (file backend only
+   for now). *See:* steps run in order, each log-streamed.
 5. [ ] **Durable state.** Postgres: runs / step runs / attempts, each transition persisted
-   before it takes effect, with the acting actor recorded. *See:* kill the controller
-   mid-run, restart, state is intact.
+   before it takes effect, with the acting actor recorded. Each run snapshots its
+   resolved definition (version + params + overrides). Organization scope on every
+   row and team ownership of definitions (single default org/team for now). *See:* kill the controller mid-run, restart,
+   state is intact.
 6. [ ] **HTTP API + CLI.** Operation catalog exposed as an HTTP API (OpenAPI spec), API
    tokens with scopes, `batchctrl` CLI as a pure API client (`--json`). *See:* start a
    job and tail its logs from the CLI, and via `curl`.
 7. [ ] **MCP server.** `/mcp` (streamable HTTP, `rmcp`) with tools generated from the
    operation catalog; `batchctrl mcp` stdio bridge. *See:* Claude Code starts a job
    and reads its logs through MCP.
-8. [ ] **Live view.** Realtime stream (`LISTEN/NOTIFY` → WebSocket); minimal React page.
-   *See:* a run updating in the browser.
-9. [ ] **Pause / resume / cancel** — through API, CLI, and MCP at once.
-10. [ ] **Rerun:** whole run, from a step, single step (new attempts, history kept).
-11. [ ] **Container execution.** Per-step containers via Docker, then Kubernetes Jobs;
-    custom step images.
-12. [ ] **Runner packaging.** RPM/DEB (`cargo-deb`, `cargo-generate-rpm`, systemd unit),
+8. [ ] **Live view.** Realtime stream (`LISTEN/NOTIFY` → SSE/WebSocket); minimal React
+   page. *See:* a run updating in the browser.
+9. [ ] **Outbound webhooks.** Subscriptions to controller events; signed (HMAC +
+   timestamp), retried with backoff, delivered from a durable outbox, delivery log
+   visible via API/CLI/MCP. *See:* a run's events arrive at a local test receiver.
+10. [ ] **Pause / resume / cancel** — through API, CLI, and MCP at once.
+11. [ ] **Rerun:** whole run, from a step, single step (new attempts, history kept).
+12. [ ] **Organizations, teams, users.** User accounts, org and team membership,
+    team-owned job definitions and (later) agent configs, permissions/scopes granted
+    per team; tokens belong to a user or a team service account. *See:* two teams in
+    one org, each seeing and controlling only its own jobs.
+13. [ ] **Executor abstraction + containers.** Runner `Executor` trait (process first);
+    per-step containers via Docker, then Kubernetes Jobs; custom step images.
+14. [ ] **Runner packaging.** RPM/DEB (`cargo-deb`, `cargo-generate-rpm`, systemd unit),
     static musl container image.
 
-## Phase 2
-- [ ] **AI agent integration** (`agent` crate): optional, disabled unless enabled *and* an
-  API key is configured; Anthropic and/or OpenAI; event-driven; acts only via the
-  operation catalog under its own scoped token; optional human approval for
-  destructive operations. Runner-side agent: not planned for now.
-- [ ] **Agent skills + lifecycles:** agent config in one file, skills as markdown files
-  in a directory alongside it; the agent consumes skills. Config decides at which
-  lifecycle points the agent is invoked (e.g. run failed, step failed, run finished,
-  on demand) and with which skills, tools/scopes, provider, and approval policy.
+## Phase 2: AI agent
+- [ ] **Agent core** (`agent` crate): optional, disabled unless enabled *and* a provider
+  key is configured; Anthropic and/or OpenAI; event-driven; acts only via the operation
+  catalog under its own scoped token; optional human approval for destructive
+  operations. Runner-side agent: not planned for now.
+- [ ] **Skills + lifecycles:** agent config in one file, skills as markdown files in a
+  directory alongside it. Config decides at which lifecycle points the agent runs
+  (pre-run, step failed, run finished, on demand, …) and with which skills,
+  tools/scopes, provider, and approval policy.
+- [ ] **Usage, cost, budgets:** per-call token usage, computed cost (versioned price
+  table), rollups, budgets enforced before each call.
+- [ ] **Session records:** full agent sessions stored for audit/review, secrets
+  redacted, separate read scope, retention policy, per-config opt-out.
+- [ ] **Pre-run gate:** agent approves/rejects a run before it is queued; may propose
+  run-level overrides within owner-allowed fields.
+- [ ] **Webhook interception:** agent may hold, suppress, or enrich a webhook payload
+  before delivery (never change its destination).
+- [ ] **Config/skill sources:** database and HTTP sources (pinned) besides files; same
+  mechanism for job definitions.
 - [ ] Generated API clients for major languages (from the OpenAPI spec)
 - [ ] DAG step dependencies
+
+## Phase 3: cloud-native executors
+- [ ] **Research first** (iterative research): cloud batch services (e.g. AWS Batch,
+  Google Cloud Batch, Azure Batch) and raw compute (provision VM, run, tear down)
+  across providers; log retrieval, cancellation, cost, credentials model. Not tied to
+  one provider.
+- [ ] Implement executors behind the runner `Executor` trait, starting with the
+  provider the research favors.
 
 ## Later (backlog)
 - [ ] Scheduling (cron/triggers)
 - [ ] Retries and timeouts per step
 - [ ] Full web UI / dashboard
-- [ ] Notifications
+- [ ] Notifications (may be built on webhooks)
+- [ ] Inbound webhooks to trigger runs (signed)
 - [ ] Helm chart; package repos (COPR, PPA/packagecloud); later distro submission
 
 ## Notes / decisions
@@ -99,5 +129,38 @@ and watch. Order may change as decisions pivot.
   of markdown skills. Config binds lifecycle events to agent invocations. Phase-1
   implication: controller events are a typed enum in `core` (the same events feed the
   realtime stream, audit, and later agent triggers). Details open (see architecture).
+- 2026-12-03 — **Security in everything** (core principle in `CLAUDE.md`): untrusted
+  agent inputs, least privilege, secret redaction, human approval for code-executing
+  changes.
+- 2026-12-03 — **Pre-run gate (phase 2):** agent can approve/reject a run before it is
+  queued. Proposed states `gating` and terminal `rejected`; decision persisted with
+  reasoning; timeout + failure policy per config (default: fail closed); human
+  override recorded.
+- 2026-12-03 — **Agent config changes:** never edit a definition in place; agent
+  produces a run-level override or new definition version, diff stored with the run.
+  Owners allowlist modifiable fields; command/image changes always need human approval.
+- 2026-12-03 — **Config, skill, and definition sources:** one source trait, backends:
+  file (phase 1), database and HTTP (later; remote sources explicitly configured and
+  pinned). Record version/hash used per run and per agent invocation.
+- 2026-12-03 — **AI usage and cost:** store raw token usage per LLM call (source of
+  truth) plus computed cost and price-table version; rollups; budgets enforced before
+  each call (also caps runaway/injected loops).
+- 2026-12-03 — **Agent sessions:** stored in full by default (prompts, skill versions,
+  messages, tool calls/results, decision, provider reasoning summaries) with secret
+  redaction, a separate read scope, retention → metadata-only, per-config opt-out.
+  Postgres `jsonb` first; object storage if it grows.
+- 2026-12-03 — **Webhooks (phase 1, outbound):** both SSE/WebSocket and webhooks.
+  Signed, retried, durable outbox, delivery log; SSRF protections configurable.
+  Phase 2: agent may hold/suppress/enrich payloads, never change destinations
+  (exfiltration risk); destinations come from configuration only.
+- 2026-12-03 — **Organizations and teams in open source.** Organization scope on every
+  row from the first schema; teams within an org own definitions (and later agent
+  configs); permissions are granted per team; tokens belong to a user or a team
+  service account. A basic install has one default org and team.
+- 2026-12-03 — **Cloud-native executors (phase 3):** runner-side `Executor` backends for
+  cloud batch services and raw compute, multi-provider; research before choosing.
+  The runner runs inside the user's cloud and calls its APIs there, so cloud
+  credentials never leave the user's account and runners still talk only to the
+  controller.
 - 2026-12-03 — **Pace:** slow, reviewable increments; the user reviews code and may
   pivot decisions. Each building block must end in something visibly running.
