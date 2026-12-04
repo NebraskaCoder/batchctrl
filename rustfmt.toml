@@ -1,0 +1,5 @@
+# Formatting rules for all Rust code in the repo (see docs/coding-standards.md §10).
+# Set explicitly so rustfmt formats the same way whether it runs through
+# `cargo fmt` or directly on one file (as the Claude Code edit hook does).
+edition = "2024"
+style_edition = "2024"

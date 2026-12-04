@@ -23,7 +23,27 @@ step checklist under it (see `feature-development` skill).
    Cargo workspace in `crates/` (`core`, `controller`, `runner`, `cli`) with crate
    docs; `[workspace.lints]` per `docs/coding-standards.md`; `rustfmt.toml`;
    `deny.toml` (cargo-deny); `scripts/check.sh` as the one check.
-   *See:* `scripts/check.sh` passes; `cargo run -p runner -- --help`; `cargo doc --open`.
+   *See:* `scripts/check.sh` passes; `cargo run -p batchctrl-runner -- --help`;
+   `cargo doc --open`.
+
+   **Steps** (approved 2026-12-04):
+   - [x] 1.1 Install Rust with `rustup` (stable toolchain, `rustfmt`, `clippy`).
+     Machine setup only, nothing to commit. *See:* `cargo --version`.
+   - [x] 1.2 `rust-toolchain.toml` (pinned stable version + components) and
+     `rustfmt.toml` (edition 2024). *See:* `rustup show` picks up the pin.
+   - [ ] 1.3 Root `Cargo.toml` workspace: `[workspace.package]` (edition 2024,
+     license, repository, `rust-version`), `[workspace.lints]` per
+     `docs/coding-standards.md` §11, `[workspace.dependencies]`; first member
+     `crates/core` (library, crate docs only). *See:* `cargo build`, `cargo doc --open`.
+   - [ ] 1.4 Binary crates `crates/controller`, `crates/runner`, `crates/cli`, each
+     with crate docs and a minimal `--help` (argument parsing via `clap`).
+     *See:* `cargo run -p batchctrl-runner -- --help`.
+   - [ ] 1.5 `deny.toml` for `cargo-deny` (advisories, licenses compatible with
+     Apache-2.0, banned/duplicate crates, crates.io only). *See:* `cargo deny check`.
+   - [ ] 1.6 `scripts/check.sh`: fmt check, clippy `-D warnings`, tests, docs with
+     `-D warnings`, cargo-deny, tooling tests. *See:* it passes; break a rule, it fails.
+   - [ ] 1.7 Docs: `CLAUDE.md` Build & test, `CONTRIBUTING.md` setup, roadmap → Done,
+     "Start here" → Block 2. Demo.
 2. [ ] **GitHub + CI + quality gates.** Create the public repo and push (history
    reviewed first). GitHub Actions: `scripts/check.sh`; commit lint + DCO on every PR
    commit; tooling tests on Linux/macOS/Windows; SonarQube Cloud (`cargo
@@ -222,5 +242,14 @@ step checklist under it (see `feature-development` skill).
 - 2026-12-04 — **Windows runners: yes**, shipped after Linux packaging (Block 16).
   OS-specific process handling behind the `Executor` trait; CI builds the runner for
   Windows from Block 3 on so it stays portable. Details in `docs/architecture.md`.
+- 2026-12-04 — **Crate names:** directories `crates/{core,controller,runner,cli}`,
+  packages prefixed `batchctrl-` (a crate named `core` would shadow Rust's built-in
+  `core` library). Binaries: `batchctrl-controller`, `batchctrl-runner`, and
+  `batchctrl` (the CLI).
+- 2026-12-04 — **Toolchain:** Rust installed via the official `rustup` script;
+  stable pinned in `rust-toolchain.toml`; edition 2024; `rust-version` (MSRV) equals
+  the pinned toolchain.
+- 2026-12-04 — **CLI parsing: `clap`** (derive feature) for all three binaries.
+  Considered `argh` (smaller, fewer features) and hand-rolled parsing.
 - 2026-12-03 — **Pace:** slow, reviewable increments; the user reviews code and may
   pivot decisions. Each building block must end in something visibly running.

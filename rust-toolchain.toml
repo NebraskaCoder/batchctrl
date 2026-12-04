@@ -1,0 +1,9 @@
+# Pins the Rust toolchain for everyone building batchctrl (developers and CI).
+# rustup reads this file and selects this exact version inside the repo; run
+# `rustup toolchain install` once (no arguments) to install it.
+# Upgrading Rust is a deliberate change: bump the version here and `rust-version`
+# in the root Cargo.toml together, then fix any new lints in the same commit.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
