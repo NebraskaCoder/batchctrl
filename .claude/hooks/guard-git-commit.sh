@@ -12,12 +12,18 @@ set -euo pipefail
 
 command="$(jq -r '.tool_input.command // empty')"
 
+# `git [global options] commit`, e.g. `git -C some/dir commit`.
+readonly GIT_COMMIT='git([[:space:]]+-[Cc][[:space:]]+[^[:space:]]+|[[:space:]]+-[^[:space:]]+)*[[:space:]]+commit'
+
 # Only care about commands that run `git commit`.
-if ! grep -Eq '(^|[;&|[:space:]])git([[:space:]]+-[Cc][[:space:]]+[^[:space:]]+|[[:space:]]+-[^[:space:]]+)*[[:space:]]+commit([[:space:]]|$)' <<<"$command"; then
+if ! grep -Eq "(^|[;&|[:space:]])${GIT_COMMIT}([[:space:]]|\$)" <<<"$command"; then
   exit 0
 fi
 
-if grep -Eq '(--no-verify|[[:space:]]-n([[:space:]]|$))' <<<"$command"; then
+# Check for hook-skipping flags only within the commit itself (up to the next ; & or |),
+# so flags of other commands on the same line, like `grep -n`, don't count.
+commit_part="$(grep -Eo "${GIT_COMMIT}([[:space:]][^;&|]*)?" <<<"$command" || true)"
+if grep -Eq '(--no-verify|[[:space:]]-n([[:space:]]|$))' <<<"$commit_part"; then
   echo "Blocked: commits must not skip git hooks (--no-verify / -n)." >&2
   exit 2
 fi
