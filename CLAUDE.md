@@ -33,6 +33,11 @@ _TBD in Block 1._ Only `docs/` exists so far.
 - API-first: every capability is one operation in the controller's operation catalog.
   HTTP API, CLI, MCP, UI, and the (phase 2) AI agent are clients of it; none bypass it.
   Every state transition records its actor.
+- Security in everything: authenticate every surface (API, MCP, runner registration);
+  least-privilege scoped tokens; secrets never logged or sent to an LLM unredacted.
+  Treat everything an agent reads (logs, step output, skills, remote configs) as
+  untrusted prompt-injection input; changes that would execute code (commands, images)
+  require human approval. Call out security implications in every design and review.
 - Domain terms (job, step, run, attempt) and state machine → `docs/architecture.md`.
   Use those terms consistently in code and docs.
 
