@@ -1,0 +1,10 @@
+# Normalize line endings to LF in the repository and in every checkout, on every OS.
+# Shell scripts and git hooks break with CRLF, and LF everywhere keeps diffs clean
+# for contributors on Windows, macOS, and Linux.
+* text=auto eol=lf
+
+# Binary files: never touch.
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
