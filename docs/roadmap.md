@@ -40,7 +40,7 @@ step checklist under it (see `feature-development` skill).
      *See:* `cargo run -p batchctrl-runner -- --help`.
    - [x] 1.5 `deny.toml` for `cargo-deny` (advisories, licenses compatible with
      Apache-2.0, banned/duplicate crates, crates.io only). *See:* `cargo deny check`.
-   - [ ] 1.6 `scripts/check.sh`: fmt check, clippy `-D warnings`, tests, docs with
+   - [x] 1.6 `scripts/check.sh`: fmt check, clippy `-D warnings`, tests, docs with
      `-D warnings`, cargo-deny, tooling tests. *See:* it passes; break a rule, it fails.
    - [ ] 1.7 Docs: `CLAUDE.md` Build & test, `CONTRIBUTING.md` setup, roadmap → Done,
      "Start here" → Block 2. Demo.
