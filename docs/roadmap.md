@@ -38,7 +38,7 @@ step checklist under it (see `feature-development` skill).
    - [x] 1.4 Binary crates `crates/controller`, `crates/runner`, `crates/cli`, each
      with crate docs and a minimal `--help` (argument parsing via `clap`).
      *See:* `cargo run -p batchctrl-runner -- --help`.
-   - [ ] 1.5 `deny.toml` for `cargo-deny` (advisories, licenses compatible with
+   - [x] 1.5 `deny.toml` for `cargo-deny` (advisories, licenses compatible with
      Apache-2.0, banned/duplicate crates, crates.io only). *See:* `cargo deny check`.
    - [ ] 1.6 `scripts/check.sh`: fmt check, clippy `-D warnings`, tests, docs with
      `-D warnings`, cargo-deny, tooling tests. *See:* it passes; break a rule, it fails.
