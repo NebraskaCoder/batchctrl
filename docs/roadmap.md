@@ -45,7 +45,8 @@ step checklist under it (see `feature-development` skill).
    - [ ] 1.7 Docs: `CLAUDE.md` Build & test, `CONTRIBUTING.md` setup, roadmap → Done,
      "Start here" → Block 2. Demo.
 2. [ ] **GitHub + CI + quality gates.** Create the public repo and push (history
-   reviewed first). GitHub Actions: `scripts/check.sh`; commit lint + DCO on every PR
+   reviewed first; remove the duplicate `Signed-off-by` trailers in commits made
+   before the commit-skill fix, a message-only rewrite). GitHub Actions: `scripts/check.sh`; commit lint + DCO on every PR
    commit; tooling tests on Linux/macOS/Windows; SonarQube Cloud (`cargo
    sonar-scanner`, Clippy JSON via `sonar.rust.clippyReport.reportPaths`, LCOV
    coverage via `cargo-llvm-cov` and `sonar.rust.lcov.reportPaths`). Branch ruleset on

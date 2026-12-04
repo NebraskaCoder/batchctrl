@@ -45,8 +45,8 @@ Every commit in batchctrl goes through this procedure. It exists because:
 <body: what changed and WHY, wrapped at 72 columns. Explain intent,
 trade-offs, and anything a reviewer would otherwise ask about.>
 
-Signed-off-by: <git config user.name> <<git config user.email>>
 Co-Authored-By: <AI attribution line from the session, only if an AI helped>
+Signed-off-by: <git config user.name> <<git config user.email>>
 ```
 
 Rules (the linter enforces 1–4):
@@ -58,7 +58,8 @@ Rules (the linter enforces 1–4):
    (Claude Code config, skills, hooks). Omit when a change spans many areas.
 3. Header at most 72 characters; add `!` after the type/scope for breaking changes
    and explain the break in the body.
-4. Blank line after the header; a `Signed-off-by` trailer for the committer.
+4. Blank line after the header; a `Signed-off-by` trailer for the committer, as
+   the **last** line (see step 7 for why).
 5. Body explains *why*; the diff already shows *what*. Skip the body only for
    truly self-explanatory changes.
 6. Never mention private or unannounced plans; commit messages are public.
@@ -80,7 +81,9 @@ counts as approval; otherwise ask.
 BATCHCTRL_COMMIT_SKILL=1 git commit -s -F temp/commit-msg.txt
 ```
 - `BATCHCTRL_COMMIT_SKILL=1` tells the guard hook this commit came through the skill.
-- `-s` adds the sign-off (git won't duplicate the identical line already in the file).
+- `-s` adds the sign-off. Git skips it only when the identical line is already the
+  *last* trailer, so keep `Signed-off-by` last; any trailer after it (such as
+  `Co-Authored-By`) makes git append a duplicate sign-off.
 - Never use `--no-verify`; the commit-msg hook is the last line of defense.
 - If the hook rejects the message, fix the message and run the commit again.
 
