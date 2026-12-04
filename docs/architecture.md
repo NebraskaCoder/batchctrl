@@ -1,0 +1,37 @@
+# Architecture
+
+> Living document. Sections marked _Proposed_ are starting points, not decisions —
+> confirm with the user before treating them as settled, then drop the marker.
+
+## Domain terms
+- **Job definition** — a versioned description of a job: its steps, their order /
+  dependencies, inputs, and per-step runtime (language, command, image, etc.).
+- **Step** — one unit of work inside a job definition. Runs in a specific language/runtime.
+- **Run** — one execution of a job definition. Has its own state and parameters.
+- **Step run** — one step's execution within a run.
+- **Attempt** — one try of a step run. Retries and manual reruns add attempts; earlier
+  attempts and their logs are kept.
+
+## Job/step states _(Proposed)_
+`pending → queued → running → succeeded | failed | cancelled`, plus `paused`.
+
+- **Pause**: no new steps start; in-flight steps either finish (graceful) or are
+  suspended if the runtime supports it. Resume continues from the first incomplete step.
+- **Cancel**: stops in-flight steps and marks the run terminal.
+- **Rerun**: of a whole run (new run, same definition + params), from a given step
+  (that step and everything downstream), or of a single step only.
+
+## Execution model _(Proposed)_
+- Orchestrator owns scheduling and state; workers/executors run step processes.
+- Steps are invoked via a language-neutral contract (e.g. command + env vars + stdin/
+  stdout or files for inputs/outputs, exit code for result). Language SDKs, if any, are
+  thin helpers over that contract.
+- Logs and outputs are captured per attempt.
+
+## Open questions
+- Implementation language/stack for the orchestrator and UI.
+- How job definitions are authored (YAML/JSON, code, UI).
+- Step isolation: local process, container, remote worker?
+- Persistence store.
+- Step dependency model: linear vs. DAG.
+- Visibility surface: CLI, web UI, API — which first?
