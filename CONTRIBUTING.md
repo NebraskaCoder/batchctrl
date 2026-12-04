@@ -12,13 +12,24 @@ Prerequisites:
 - Git, and bash 3.2 or newer (included with Git for Windows)
 - [`jq`](https://jqlang.org/) (`brew install jq`, `apt install jq`,
   `winget install jqlang.jq`)
-- Rust via [rustup](https://rustup.rs/) (the toolchain version is pinned in the repo
-  once the workspace exists)
+- Rust via [rustup](https://rustup.rs/). The exact toolchain version is pinned in
+  `rust-toolchain.toml`.
+- [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny) at the version
+  pinned in `scripts/check.sh` (`CARGO_DENY_VERSION`)
 
-After cloning, enable the repo's git hooks once:
+After cloning, run once from the repo root:
 
 ```bash
-git config core.hooksPath .githooks
+git config core.hooksPath .githooks                     # enable the repo's git hooks
+rustup toolchain install                                # install the pinned toolchain
+cargo install cargo-deny --version 0.22.3 --locked     # dependency checks
+```
+
+Then, before every commit, run the one check (formatting, lints, tests, docs,
+dependency policy, tooling tests). CI runs the same script:
+
+```bash
+scripts/check.sh
 ```
 
 ## How we work

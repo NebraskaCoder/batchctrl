@@ -4,22 +4,26 @@
 > note decisions, adjust next steps.
 
 ## ▶ Start here (next session)
-**Task: Block 1, step 1 — install Rust and plan the workspace.** Use the
-`feature-development` skill: write Block 1's step checklist below, get it approved,
-then go one step at a time. Rust is not installed yet (`rustup` first).
+**Task: Block 2 — GitHub + CI + quality gates.** Use the `feature-development`
+skill: write Block 2's step checklist below, get it approved, then go one step at a
+time. Start with the history review (duplicate sign-offs, delete
+`backup/pre-rewrite`) before anything is pushed: the repo becomes public.
 
 ## Done
 - [x] Project memory scaffolded (`CLAUDE.md`, `docs/`) — 2026-10-11
 - [x] Stack and phase-1 design decided (Rust, YAML, Postgres, API-first) — 2026-12-03
 - [x] Repo conventions: license, README, coding standards, workflow, contributor
   guide, Claude Code skills/hooks/rules, commit linter + git hook — 2026-12-04
+- [x] **Block 1: Workspace + local tooling** — Rust 1.100.1 pinned, Cargo workspace
+  (`batchctrl-{core,controller,runner,cli}`), workspace lints, `deny.toml`,
+  `scripts/check.sh` — 2026-12-04
 
 ## Phase 1: building blocks (one at a time, each ends in something visible)
 Each block is small enough to review in one sitting and ends with a demo you can run
 and watch. Order may change as decisions pivot. Before starting a block, write its
 step checklist under it (see `feature-development` skill).
 
-1. [ ] **Workspace + local tooling.** Install Rust (rustup); `rust-toolchain.toml`;
+1. [x] **Workspace + local tooling.** Install Rust (rustup); `rust-toolchain.toml`;
    Cargo workspace in `crates/` (`core`, `controller`, `runner`, `cli`) with crate
    docs; `[workspace.lints]` per `docs/coding-standards.md`; `rustfmt.toml`;
    `deny.toml` (cargo-deny); `scripts/check.sh` as the one check.
@@ -42,7 +46,7 @@ step checklist under it (see `feature-development` skill).
      Apache-2.0, banned/duplicate crates, crates.io only). *See:* `cargo deny check`.
    - [x] 1.6 `scripts/check.sh`: fmt check, clippy `-D warnings`, tests, docs with
      `-D warnings`, cargo-deny, tooling tests. *See:* it passes; break a rule, it fails.
-   - [ ] 1.7 Docs: `CLAUDE.md` Build & test, `CONTRIBUTING.md` setup, roadmap → Done,
+   - [x] 1.7 Docs: `CLAUDE.md` Build & test, `CONTRIBUTING.md` setup, roadmap → Done,
      "Start here" → Block 2. Demo.
 2. [ ] **GitHub + CI + quality gates.** Create the public repo and push (history
    reviewed first; remove the duplicate `Signed-off-by` trailers in commits made
