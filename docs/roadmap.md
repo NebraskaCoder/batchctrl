@@ -47,6 +47,10 @@ and watch. Order may change as decisions pivot.
   API key is configured; Anthropic and/or OpenAI; event-driven; acts only via the
   operation catalog under its own scoped token; optional human approval for
   destructive operations. Runner-side agent: not planned for now.
+- [ ] **Agent skills + lifecycles:** agent config in one file, skills as markdown files
+  in a directory alongside it; the agent consumes skills. Config decides at which
+  lifecycle points the agent is invoked (e.g. run failed, step failed, run finished,
+  on demand) and with which skills, tools/scopes, provider, and approval policy.
 - [ ] Generated API clients for major languages (from the OpenAPI spec)
 - [ ] DAG step dependencies
 
@@ -91,5 +95,9 @@ and watch. Order may change as decisions pivot.
   state transition; scoped API tokens; operation catalog reusable as agent tools.
   Providers via raw HTTP (`reqwest`) behind a provider trait — no official Anthropic or
   OpenAI Rust SDKs exist. Off by default (needs explicit enable + API key).
+- 2026-12-03 — **Agent skills + lifecycles (phase 2):** agent config file + a directory
+  of markdown skills. Config binds lifecycle events to agent invocations. Phase-1
+  implication: controller events are a typed enum in `core` (the same events feed the
+  realtime stream, audit, and later agent triggers). Details open (see architecture).
 - 2026-12-03 — **Pace:** slow, reviewable increments; the user reviews code and may
   pivot decisions. Each building block must end in something visibly running.

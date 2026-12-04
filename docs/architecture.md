@@ -50,9 +50,19 @@ in all of them.
   Providers (Anthropic, OpenAI, or both) sit behind a provider trait; the agent reacts
   to controller events and uses catalog operations as its tools, with optional human
   approval for destructive operations.
+- **Agent skills + lifecycles (phase 2, proposed shape):** an agent config file plus a
+  directory of markdown skills (frontmatter: name, description; body: instructions).
+  The agent sees skill names/descriptions up front and loads a skill's full body only
+  when relevant. The config maps lifecycle events (e.g. `run.failed`, `step.failed`,
+  `run.succeeded`, on-demand via API/MCP) to invocations: which skills, which catalog
+  operations/scopes, which provider/model, and the approval policy.
+- **Events:** controller events are one typed enum in `core`. They drive the realtime
+  stream, the audit trail, and (phase 2) agent lifecycle triggers.
 
 ## Open questions
 - _None blocking phase 1._ Later: DAG semantics; runner-side agent.
+- Agent skills: global only, or can a job definition bundle/reference its own skills?
+  Config file format (YAML for consistency with job definitions?).
 
 Settled: all Rust (controller + runner); runners ↔ controller only; controller is sole
 DB writer and serves the API + realtime stream; step execution modes and control
