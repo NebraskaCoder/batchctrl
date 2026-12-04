@@ -3,7 +3,8 @@
 A batch job orchestrator: runs jobs made of steps written in any language, with full
 visibility (status, live logs, history) and control (pause, resume, cancel, rerun a
 run or individual steps). Open source (Apache-2.0), public repo: everything written
-here, in commits, and in PRs is public. Early stage: design done, no code yet.
+here, in commits, and in PRs is public. Early stage: Cargo workspace and tooling in
+place; product code starts in Block 3.
 
 ## How we work
 - **Slow, small, reviewed.** Work in the roadmap's building blocks, one small step at
@@ -29,14 +30,16 @@ the plan of record that keeps sessions on track.
 All Rust (Cargo workspace), Postgres, YAML job definitions, React UI, MCP via `rmcp`.
 
 ## Build & test
-_Set up in Block 1._ `scripts/check.sh` will be the one check that must pass after
-every change (fmt, clippy `-D warnings`, tests, docs, cargo-deny). Until then:
-run each `scripts/tests/*.test.sh` (commit linter, commit guard hook) after changing
-repo tooling.
+`scripts/check.sh` is the one check that must pass after every change: rustfmt,
+clippy `-D warnings` (pedantic on), tests, rustdoc `-D warnings`, cargo-deny, and the
+tooling tests in `scripts/tests/`. It runs all checks and prints a summary. Cargo
+lives in `~/.cargo/bin`; if a shell can't find it, run `. "$HOME/.cargo/env"` first.
+Run a binary: `cargo run -p batchctrl-runner -- --help` (packages are
+`batchctrl-{core,controller,runner,cli}`; the CLI binary is `batchctrl`).
 
 ## Layout
-- `crates/` (Block 1): `core` (shared domain/protocol types), `controller`, `runner`,
-  `cli`; phase 2 adds `agent`. `web/` later for the React UI.
+- `crates/`: `core` (shared domain/protocol types), `controller`, `runner`, `cli`;
+  phase 2 adds `agent`. `web/` later for the React UI.
 - `docs/`: plan, design, standards. `scripts/`: shared tooling used by hooks and CI.
 - `.claude/`: project skills, hooks, path-scoped rules. `.githooks/`: git hooks.
 - `temp/`: scratch, never committed except its README.
