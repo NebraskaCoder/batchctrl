@@ -1,0 +1,27 @@
+# Rust build output
+/target/
+
+# Scratch space: handoffs, commit-message drafts, experiments. Only the README is tracked.
+/temp/*
+!/temp/README.md
+
+# Personal Claude Code settings (machine-specific; never commit)
+/.claude/settings.local.json
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Coverage and analysis output
+/coverage/
+lcov.info
+clippy-report.json
+.scannerwork/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
