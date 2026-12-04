@@ -38,12 +38,22 @@ in all of them.
 - **Custom images:** steps may name any user-provided image (container mode), and users
   may build custom runner images on top of the base runner image (process mode).
 
+## Control surfaces (decided 2026-12-03)
+- **Operation catalog:** the controller defines each capability once (start run, status,
+  logs, pause, resume, cancel, rerun, …) with typed input/output and a required scope.
+- **Clients of the catalog:** HTTP API (OpenAPI), `batchctrl` CLI (API client only,
+  `--json` output), MCP server (`/mcp` + stdio bridge), React UI, and the phase-2 agent.
+  No client reaches the DB or runners directly.
+- **Actors:** every state transition records who caused it (user, API token, MCP client,
+  agent, system). Tokens carry scopes, so an agent can be limited (e.g. read + rerun).
+- **AI agent (phase 2):** optional, off unless enabled and a provider key is set.
+  Providers (Anthropic, OpenAI, or both) sit behind a provider trait; the agent reacts
+  to controller events and uses catalog operations as its tools, with optional human
+  approval for destructive operations.
+
 ## Open questions
-- How job definitions are authored (YAML/JSON, code, UI).
-- Persistence store. (Leaning Postgres: realtime plan relies on `LISTEN/NOTIFY`.)
-- Step dependency model: linear vs. DAG.
-- Visibility surface: CLI, web UI, API — which first? (UI will be React talking to the
-  controller's API; question is what ships first.)
+- _None blocking phase 1._ Later: DAG semantics; runner-side agent.
 
 Settled: all Rust (controller + runner); runners ↔ controller only; controller is sole
-DB writer and serves the API + realtime stream; step execution modes above. See `docs/roadmap.md` → Notes / decisions.
+DB writer and serves the API + realtime stream; step execution modes and control
+surfaces above; YAML definitions (linear first, DAG-ready); Postgres. See `docs/roadmap.md` → Notes / decisions.
