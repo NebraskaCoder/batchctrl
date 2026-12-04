@@ -68,8 +68,18 @@ Small files are easier to review, reuse, and test.
   signal to split, not a target.
 - Functions do one thing; if a function needs section comments, it probably wants
   to be several functions.
-- Split as a file grows, not after. A directory module (`foo/mod.rs` or `foo.rs` +
-  `foo/`) groups related small files.
+- Split as a file grows, not after. A module with submodules is a `foo.rs` file
+  plus a `foo/` directory (`foo/bar.rs`, ...); don't use the older `foo/mod.rs`
+  form.
+- **Thin crate roots.** `lib.rs` holds the crate docs, `mod` declarations, and
+  `pub use` re-exports that give users short paths (`batchctrl_core::RunState`),
+  much like an `index.ts`. No logic lives there.
+- **Thin `main.rs`.** A binary's `main.rs` parses arguments and calls into modules
+  (the crate's own modules or its library); the logic lives where it can be tested.
+- **Helpers are named for what they do** (`redact.rs`, `backoff.rs`), never a
+  catch-all `utils.rs` or `helpers.rs`, which grow into dumping grounds. A `util/`
+  directory of small single-purpose files is acceptable. Helpers needed by more
+  than one crate go in `core` (see §3).
 - Large test suites go in a sibling `tests.rs` submodule or `crates/<crate>/tests/`,
   so tests don't inflate the source file.
 
