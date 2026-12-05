@@ -4,10 +4,17 @@
 > note decisions, adjust next steps.
 
 ## ▶ Start here (next session)
-**Task: Block 3 — Runner runs one step locally.** Use the `feature-development`
+**First: document how the maintainer's PRs land** (small PR): in
+`docs/workflow.md` and `CONTRIBUTING.md`, the maintainer's own PRs merge by
+fast-forwarding `main` to the signed PR head (`git push origin <sha>:main` once all
+checks pass) instead of GitHub's "Rebase and merge", which drops GPG signatures.
+Consider `scripts/merge-pr.sh <pr>` (checks green, every commit signed, fast-forward
+only, then push). Contributors' PRs may still use "Rebase and merge".
+
+**Then: Block 3 — Runner runs one step locally.** Use the `feature-development`
 skill: write Block 3's step checklist below, get it approved, then go one step at a
 time. The repo is public and `main` is protected: every change goes through a
-branch and a PR (assigned to the maintainer, who merges with rebase). Block 3 also
+branch and a PR assigned to the maintainer, who approves each merge. Block 3 also
 adds a Windows build of the runner to CI (see Block 2's note).
 
 ## Done
@@ -316,6 +323,13 @@ step checklist under it (see `feature-development` skill).
   `id-token: write`. Automatic Analysis off. Quality gate required in the ruleset.
   Known gap: fork PRs get no OIDC token, so no analysis and no gate; revisit when
   outside contributions start.
+- 2026-12-04 — **Signed history:** every commit on `main` carries the maintainer's
+  GPG signature (history re-signed with a force push while the repo had no forks
+  or clones; trees unchanged). The maintainer's PRs land by fast-forwarding `main`
+  to the signed PR head: GitHub accepts it under the ruleset when the commit is an
+  open PR's head with all required checks passing, and marks the PR merged.
+  GitHub's "Rebase and merge" re-creates commits unsigned, so it is not used for
+  them. Not a requirement for other contributors.
 - 2026-12-04 — **Security policy:** `SECURITY.md`; vulnerabilities reported
   through GitHub private vulnerability reporting (no public issues, no email).
 - 2026-12-04 — **CI installs tools with `taiki-e/install-action`** (SHA-pinned,
