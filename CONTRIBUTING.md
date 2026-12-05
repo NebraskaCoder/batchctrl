@@ -104,6 +104,10 @@ the AI tool you used.
 - All checks must pass: CI, commit lint/DCO, and the SonarQube Cloud quality gate.
 - PRs are merged with rebase merging, so each commit should stand on its own.
 
+## Security
+Report vulnerabilities privately, never in a public issue or PR: see
+[`SECURITY.md`](SECURITY.md).
+
 ## License
 By contributing, you agree that your contributions are licensed under the
 [Apache License, Version 2.0](LICENSE).

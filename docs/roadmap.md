@@ -4,10 +4,11 @@
 > note decisions, adjust next steps.
 
 ## ▶ Start here (next session)
-**Task: Block 2 — GitHub + CI + quality gates.** Use the `feature-development`
-skill: write Block 2's step checklist below, get it approved, then go one step at a
-time. Start with the history review (duplicate sign-offs, delete
-`backup/pre-rewrite`) before anything is pushed: the repo becomes public.
+**Task: Block 3 — Runner runs one step locally.** Use the `feature-development`
+skill: write Block 3's step checklist below, get it approved, then go one step at a
+time. The repo is public and `main` is protected: every change goes through a
+branch and a PR (assigned to the maintainer, who merges with rebase). Block 3 also
+adds a Windows build of the runner to CI (see Block 2's note).
 
 ## Done
 - [x] Project memory scaffolded (`CLAUDE.md`, `docs/`) — 2026-10-11
@@ -17,6 +18,9 @@ time. Start with the history review (duplicate sign-offs, delete
 - [x] **Block 1: Workspace + local tooling** — Rust 1.100.1 pinned, Cargo workspace
   (`batchctrl-{core,controller,runner,cli}`), workspace lints, `deny.toml`,
   `scripts/check.sh` — 2026-12-04
+- [x] **Block 2: GitHub + CI + quality gates** — public repo, CI (`check.sh`,
+  tooling tests on macOS/Windows), commit lint + DCO, Dependabot, SonarQube Cloud
+  (secretless), ruleset on `main`, `SECURITY.md` — 2026-12-04
 
 ## Phase 1: building blocks (one at a time, each ends in something visible)
 Each block is small enough to review in one sitting and ends with a demo you can run
@@ -48,7 +52,7 @@ step checklist under it (see `feature-development` skill).
      `-D warnings`, cargo-deny, tooling tests. *See:* it passes; break a rule, it fails.
    - [x] 1.7 Docs: `CLAUDE.md` Build & test, `CONTRIBUTING.md` setup, roadmap → Done,
      "Start here" → Block 2. Demo.
-2. [ ] **GitHub + CI + quality gates.** Create the public repo and push (history
+2. [x] **GitHub + CI + quality gates.** Create the public repo and push (history
    reviewed first; remove the duplicate `Signed-off-by` trailers in commits made
    before the commit-skill fix, a message-only rewrite). GitHub Actions:
    `scripts/check.sh`; commit lint + DCO on every PR commit; tooling tests on
@@ -88,7 +92,8 @@ step checklist under it (see `feature-development` skill).
      (`.github/rulesets/main.json`, applied with `gh api`): no deletion/force push,
      PR required, required checks, linear history. (Done before 2.7 so `main` is
      protected sooner; 2.7 adds the quality gate to the required checks.)
-   - [ ] 2.9 Docs: `docs/workflow.md`, `CONTRIBUTING.md`, roadmap → Done, demo.
+   - [x] 2.9 Docs: `docs/workflow.md`, `CONTRIBUTING.md`, `SECURITY.md` (private
+     vulnerability reporting), roadmap → Done, demo.
 3. [ ] **Runner runs one step locally.** Spawns a command, streams stdout/stderr live,
    reports exit code. *See:* a Python and a shell step print live in the terminal.
 4. [ ] **Controller ↔ runner link.** Runner registers with the controller (gRPC stream);
@@ -311,6 +316,8 @@ step checklist under it (see `feature-development` skill).
   `id-token: write`. Automatic Analysis off. Quality gate required in the ruleset.
   Known gap: fork PRs get no OIDC token, so no analysis and no gate; revisit when
   outside contributions start.
+- 2026-12-04 — **Security policy:** `SECURITY.md`; vulnerabilities reported
+  through GitHub private vulnerability reporting (no public issues, no email).
 - 2026-12-04 — **CI installs tools with `taiki-e/install-action`** (SHA-pinned,
   checksum-verified prebuilt binaries, `fallback: none` so the job token never
   reaches cargo-binstall). Maintainer is a rust-lang org member; the action is used

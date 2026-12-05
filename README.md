@@ -37,5 +37,8 @@ It is not "vibe coded":
 - Code is held to the same standard regardless of who wrote it: formatting, lints, and
   tests must pass in CI.
 
+## Security
+Please report vulnerabilities privately: see [`SECURITY.md`](SECURITY.md).
+
 ## License
 Licensed under the [Apache License, Version 2.0](LICENSE).
