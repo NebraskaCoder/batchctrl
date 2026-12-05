@@ -31,8 +31,9 @@ All Rust (Cargo workspace), Postgres, YAML job definitions, React UI, MCP via `r
 
 ## Build & test
 `scripts/check.sh` is the one check that must pass after every change: rustfmt,
-clippy `-D warnings` (pedantic on), tests, rustdoc `-D warnings`, cargo-deny, and the
-tooling tests in `scripts/tests/`. It runs all checks and prints a summary. Cargo
+clippy `-D warnings` (pedantic on), tests, rustdoc `-D warnings`, cargo-deny,
+shellcheck, and the tooling tests in `scripts/tests/`. It runs all checks and prints
+a summary. Tool versions: `scripts/tool-versions.env`. Cargo
 lives in `~/.cargo/bin`; if a shell can't find it, run `. "$HOME/.cargo/env"` first.
 Run a binary: `cargo run -p batchctrl-runner -- --help` (packages are
 `batchctrl-{core,controller,runner,cli}`; the CLI binary is `batchctrl`).

@@ -53,7 +53,7 @@ review → commit → update the roadmap. Every block ends in a demo you can run
 ## CI and quality gates
 Every PR must pass (planned in Block 2):
 - `scripts/check.sh`: format, Clippy (`-D warnings`), tests, docs (`-D warnings`),
-  `cargo-deny`
+  `cargo-deny`, `shellcheck` (tool versions in `scripts/tool-versions.env`)
 - commit lint and DCO check on every PR commit (`scripts/commit-msg-lint.sh` with the
   author's email)
 - tooling tests (`scripts/tests/`) on Linux, macOS, and Windows

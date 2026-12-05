@@ -65,7 +65,7 @@ step checklist under it (see `feature-development` skill).
      commit has one `Signed-off-by`, last (six had a duplicate, eight had it before
      `Co-Authored-By`), verify every tree is unchanged, scan all history for secrets/private notes/emails, delete
      `backup/pre-rewrite`. *See:* each commit has one `Signed-off-by`, last.
-   - [ ] 2.2 Single source for tool versions: `scripts/tool-versions.env`
+   - [x] 2.2 Single source for tool versions: `scripts/tool-versions.env`
      (cargo-deny, later cargo-llvm-cov), read by `check.sh`, CI, and referenced
      from `CONTRIBUTING.md`. Add `shellcheck` over all repo shell scripts to
      `check.sh`. *See:* `check.sh` still passes; a bad script fails it.

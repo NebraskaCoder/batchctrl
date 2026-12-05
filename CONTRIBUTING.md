@@ -14,19 +14,23 @@ Prerequisites:
   `winget install jqlang.jq`)
 - Rust via [rustup](https://rustup.rs/). The exact toolchain version is pinned in
   `rust-toolchain.toml`.
-- [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny) at the version
-  pinned in `scripts/check.sh` (`CARGO_DENY_VERSION`)
+- [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny) and
+  [`shellcheck`](https://github.com/koalaman/shellcheck) at the versions pinned in
+  `scripts/tool-versions.env`. shellcheck: `brew install shellcheck`,
+  `apt install shellcheck`, `winget install koalaman.shellcheck`, or a release
+  binary. `scripts/check.sh` warns if an installed version differs.
 
 After cloning, run once from the repo root:
 
 ```bash
 git config core.hooksPath .githooks                     # enable the repo's git hooks
 rustup toolchain install                                # install the pinned toolchain
-cargo install cargo-deny --version 0.22.3 --locked     # dependency checks
+(. scripts/tool-versions.env &&                         # dependency checks
+  cargo install cargo-deny --version "$CARGO_DENY_VERSION" --locked)
 ```
 
 Then, before every commit, run the one check (formatting, lints, tests, docs,
-dependency policy, tooling tests). CI runs the same script:
+dependency policy, shell script lint, tooling tests). CI runs the same script:
 
 ```bash
 scripts/check.sh

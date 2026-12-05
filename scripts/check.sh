@@ -9,17 +9,18 @@
 #
 # Usage: scripts/check.sh            (from any directory)
 #
-# Requires: rustup (with the toolchain pinned in rust-toolchain.toml) and
-# cargo-deny at the version below. Runs on Linux, macOS (bash 3.2+), and
-# Windows (Git Bash).
+# Requires: rustup (with the toolchain pinned in rust-toolchain.toml), and
+# cargo-deny and shellcheck at the versions in scripts/tool-versions.env.
+# Runs on Linux, macOS (bash 3.2+), and Windows (Git Bash).
 
 set -euo pipefail
 
-# cargo-deny version used locally and in CI; bump deliberately (latest stable).
-readonly CARGO_DENY_VERSION="0.22.3"
-
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root"
+
+# Tool versions shared with CI: CARGO_DENY_VERSION, SHELLCHECK_VERSION.
+# shellcheck source=scripts/tool-versions.env
+. scripts/tool-versions.env
 
 names=()
 results=()
@@ -48,6 +49,48 @@ run_tooling_tests() {
   return "$status"
 }
 
+# list_shell_scripts: prints every tracked file whose first line is a bash
+# shebang, so new scripts (with or without a .sh extension) are linted
+# automatically.
+list_shell_scripts() {
+  local file first_line
+  git ls-files | while IFS= read -r file; do
+    [ -f "$file" ] || continue
+    IFS= read -r first_line <"$file" || true
+    case "$first_line" in
+      '#!/usr/bin/env bash'* | '#!/bin/bash'*) echo "$file" ;;
+    esac
+  done
+}
+
+# lint_shell_scripts: lints every repo shell script with shellcheck.
+lint_shell_scripts() {
+  local scripts=() file
+  while IFS= read -r file; do scripts+=("$file"); done < <(list_shell_scripts)
+  echo "${#scripts[@]} scripts"
+  # -x: follow sourced files (e.g. scripts/tool-versions.env).
+  shellcheck -x "${scripts[@]}"
+}
+
+# require_tool <command> <wanted-version> <install-hint>: exits if <command> is
+# missing; warns (does not fail) on a different version, since CI runs the
+# exact pinned version and has the final say. The installed version is the
+# first X.Y.Z number in `<command> --version` (awk, not head, reads all input
+# so pipefail never sees a SIGPIPE).
+require_tool() {
+  local tool="$1" wanted="$2" hint="$3" installed
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "error: $tool not found. Install $tool $wanted:" >&2
+    echo "  $hint" >&2
+    exit 1
+  fi
+  installed="$("$tool" --version | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | awk 'NR == 1')"
+  if [ "$installed" != "$wanted" ]; then
+    echo "warning: $tool $installed installed; this repo uses $wanted:" >&2
+    echo "  $hint" >&2
+  fi
+}
+
 # docs_check: builds rustdoc for the workspace, treating doc warnings as errors.
 docs_check() {
   RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features --locked
@@ -58,16 +101,10 @@ if ! command -v rustup >/dev/null 2>&1; then
   echo "error: rustup not found. Install Rust: https://rustup.rs" >&2
   exit 1
 fi
-if ! command -v cargo-deny >/dev/null 2>&1; then
-  echo "error: cargo-deny not found. Install it with:" >&2
-  echo "  cargo install cargo-deny --version $CARGO_DENY_VERSION --locked" >&2
-  exit 1
-fi
-installed_deny="$(cargo-deny --version | awk '{print $2}')"
-if [ "$installed_deny" != "$CARGO_DENY_VERSION" ]; then
-  echo "warning: cargo-deny $installed_deny installed; this repo uses $CARGO_DENY_VERSION:" >&2
-  echo "  cargo install cargo-deny --version $CARGO_DENY_VERSION --locked" >&2
-fi
+require_tool cargo-deny "$CARGO_DENY_VERSION" \
+  "cargo install cargo-deny --version $CARGO_DENY_VERSION --locked"
+require_tool shellcheck "$SHELLCHECK_VERSION" \
+  "see https://github.com/koalaman/shellcheck#installing (e.g. brew/apt install shellcheck)"
 
 # Installs the toolchain pinned in rust-toolchain.toml if missing (a no-op
 # otherwise); explicit because rustup's auto-install on first use is deprecated.
@@ -79,6 +116,7 @@ run_check "Lint (clippy)" cargo clippy --workspace --all-targets --all-features 
 run_check "Test" cargo test --workspace --all-features --locked
 run_check "Docs" docs_check
 run_check "Dependencies (cargo-deny)" cargo deny check
+run_check "Shell scripts (shellcheck)" lint_shell_scripts
 run_check "Tooling tests" run_tooling_tests
 
 echo
