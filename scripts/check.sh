@@ -39,16 +39,6 @@ run_check() {
   fi
 }
 
-# run_tooling_tests: runs each scripts/tests/*.test.sh; fails if any fails.
-run_tooling_tests() {
-  local test_script status=0
-  for test_script in scripts/tests/*.test.sh; do
-    echo "--- $test_script"
-    bash "$test_script" || status=1
-  done
-  return "$status"
-}
-
 # list_shell_scripts: prints every tracked file whose first line is a bash
 # shebang, so new scripts (with or without a .sh extension) are linted
 # automatically.
@@ -117,7 +107,7 @@ run_check "Test" cargo test --workspace --all-features --locked
 run_check "Docs" docs_check
 run_check "Dependencies (cargo-deny)" cargo deny check
 run_check "Shell scripts (shellcheck)" lint_shell_scripts
-run_check "Tooling tests" run_tooling_tests
+run_check "Tooling tests" scripts/run-tooling-tests.sh
 
 echo
 echo "==> Summary"
