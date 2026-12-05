@@ -52,8 +52,8 @@ review → commit → update the roadmap. Every block ends in a demo you can run
 
 ## CI and quality gates
 Every PR must pass (planned in Block 2):
-- `scripts/check.sh`: format, Clippy (`-D warnings`), tests, docs (`-D warnings`),
-  `cargo-deny`, `shellcheck` (tool versions in `scripts/tool-versions.env`)
+- `scripts/check.sh`: MSRV = toolchain, format, Clippy (`-D warnings`), tests, docs
+  (`-D warnings`), `cargo-deny`, `shellcheck` (tool versions in `scripts/tool-versions.env`)
 - commit lint and DCO check on every PR commit (`scripts/lint-commits.sh` →
   `scripts/commit-msg-lint.sh` with the author's email; no merge commits).
   Dependabot PRs skip only the sign-off rule, judged by the PR author.

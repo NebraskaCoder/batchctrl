@@ -182,6 +182,7 @@ Security is a design requirement for every change (see `CLAUDE.md`).
 | Lints | `cargo clippy --all-targets -- -D warnings` |
 | Vulnerable or incompatible dependencies | `cargo-deny` in CI |
 | Duplication, complexity, coverage | SonarQube Cloud quality gate |
+| MSRV (`rust-version`) equals the pinned toolchain | `check.sh` (major.minor) |
 | Shell script correctness | `shellcheck` over every repo bash script (`check.sh`) |
 | Commit format and DCO sign-off | `scripts/commit-msg-lint.sh` (git hook + CI) |
 
