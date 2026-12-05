@@ -9,4 +9,5 @@
 //! library, so the logic here can be tested directly.
 
 pub mod executor;
+pub mod exit_code;
 pub mod output;

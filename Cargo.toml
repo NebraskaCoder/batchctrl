@@ -18,6 +18,9 @@ publish = false
 
 # Dependency versions live only here; crates use `dep = { workspace = true }`.
 [workspace.dependencies]
+# Error reporting with context at the outermost layer of the binaries
+# (docs/coding-standards.md §4); libraries use thiserror.
+anyhow = "1.0.105"
 # Workspace crates, by path (nothing is published).
 batchctrl-core = { path = "crates/core" }
 # Command-line argument parsing for the binaries; `derive` builds parsers from

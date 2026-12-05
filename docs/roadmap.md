@@ -112,7 +112,7 @@ step checklist under it (see `feature-development` skill).
      stdin null, stdout/stderr lines into a caller's bounded channel, outcome or
      error as the return value, child killed on drop. Dep `thiserror` (`tokio`
      arrived in 3.2). Integration tests with per-OS commands.
-   - [ ] 3.4 `batchctrl-runner run [--cwd DIR] -- <program> [args…]` prints
+   - [x] 3.4 `batchctrl-runner run [--cwd DIR] -- <program> [args…]` prints
      `out |` / `err |` lines live, then the outcome, and exits with the step's
      code; `examples/steps/count.py` and `count.sh`. Dep `anyhow`. Demo.
    - [ ] 3.5 CI: `windows-latest` job builds and tests the runner; after merge, add
