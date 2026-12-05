@@ -42,16 +42,17 @@ review → commit → update the roadmap. Every block ends in a demo you can run
 - Validated by `scripts/commit-msg-lint.sh` in the git hook
   (`git config core.hooksPath .githooks`) and in CI for every PR commit.
 
-## Branches and pull requests (once the repo is on GitHub)
+## Branches and pull requests
 - Branch from `main`: `<type>/<short-topic>` (e.g. `feat/runner-log-streaming`).
 - Open a PR per block or per reviewable step; the PR description says what, why,
-  and how to see it working.
+  and how to see it working. The maintainer merges; PRs opened by an AI assistant
+  are assigned to the maintainer.
 - **Merge method: rebase merge only.** Each commit is already linted and signed off,
   and rebase keeps them intact on a linear history (squash would replace them with a
   new, unvalidated commit).
 
 ## CI and quality gates
-Every PR must pass (planned in Block 2):
+Every PR must pass (`.github/workflows/ci.yml` and `commits.yml`):
 - `scripts/check.sh`: MSRV = toolchain, format, Clippy (`-D warnings`), tests, docs
   (`-D warnings`), `cargo-deny`, `shellcheck` (tool versions in `scripts/tool-versions.env`)
 - commit lint and DCO check on every PR commit (`scripts/lint-commits.sh` →
@@ -59,7 +60,13 @@ Every PR must pass (planned in Block 2):
   Dependabot PRs skip only the sign-off rule, judged by the PR author.
 - tooling tests (`scripts/tests/`) on Linux, macOS, and Windows
 - SonarQube Cloud quality gate (bugs, vulnerabilities, code smells, duplication,
-  coverage on new code)
+  coverage on new code). Clippy and LCOV coverage reports come from
+  `scripts/sonar-reports.sh`; authentication is secretless (GitHub OIDC), and the
+  scan job never runs repo code.
+
+Dependabot proposes weekly grouped updates for Cargo, GitHub Actions, and the Rust
+toolchain (`.github/dependabot.yml`). A toolchain bump also needs `rust-version`
+in `Cargo.toml` bumped (`check.sh` fails until it is).
 
 ## GitHub repository rules (rulesets, not classic branch protection)
 A branch ruleset on `main`, defined in `.github/rulesets/main.json` and applied

@@ -4,8 +4,8 @@
 # Runs every check (formatting, lints, tests, docs, dependency policy, tooling
 # tests), prints a pass/fail summary, and exits non-zero if any check failed.
 # It does not stop at the first failure, so one run shows every problem.
-# Used locally before each commit and by CI (Block 2), so "passes locally" and
-# "passes CI" mean the same thing.
+# Used locally before each commit and by CI (.github/workflows/ci.yml), so
+# "passes locally" and "passes CI" mean the same thing.
 #
 # Usage: scripts/check.sh            (from any directory)
 #
