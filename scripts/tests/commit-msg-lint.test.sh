@@ -13,11 +13,15 @@ trap 'rm -rf "$work"' EXIT
 failures=0
 signoff="Signed-off-by: Ada Lovelace <ada@example.com>"
 
-# expect <pass|fail> <name> <message> [expected-email]
+# expect <pass|fail> <name> <message> [expected-email] [flag]
 expect() {
-  local want="$1" name="$2" message="$3" email="${4:-}" got
+  local want="$1" name="$2" message="$3" email="${4:-}" flag="${5:-}" got
   printf '%b' "$message" > "$work/msg"
-  if bash "$lint" "$work/msg" ${email:+"$email"} 2>/dev/null; then got=pass; else got=fail; fi
+  if bash "$lint" ${flag:+"$flag"} "$work/msg" ${email:+"$email"} 2>/dev/null; then
+    got=pass
+  else
+    got=fail
+  fi
   if [[ "$got" == "$want" ]]; then
     echo "ok   $name"
   else
@@ -38,6 +42,9 @@ expect fail "summary ends with period"    "fix: handle empty log.\n\n$signoff\n"
 expect fail "no blank line after header"  "fix: handle empty log\nbody\n\n$signoff\n"
 expect fail "uppercase scope"             "fix(Core): handle empty log\n\n$signoff\n"
 expect fail "header over 72 characters"   "fix: $(printf 'a%.0s' $(seq 1 80))\n\n$signoff\n"
+expect pass "--no-signoff: no trailer"    "build(deps): bump clap\n" "" --no-signoff
+expect pass "--no-signoff: ignores email" "build(deps): bump clap\n" "eve@example.com" --no-signoff
+expect fail "--no-signoff: header linted" "Bump clap from 4.6.9 to 4.6.10\n" "" --no-signoff
 
 if (( failures > 0 )); then
   echo "$failures test(s) failed" >&2

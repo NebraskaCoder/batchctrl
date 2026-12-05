@@ -73,7 +73,7 @@ step checklist under it (see `feature-development` skill).
      toolchain via `rustup toolchain install`, cargo caching); tooling tests on
      Linux, macOS, Windows. Actions pinned to SHAs, `permissions: contents: read`.
      (First real run: step 2.6.)
-   - [ ] 2.4 Commit-lint + DCO workflow: every PR commit through
+   - [x] 2.4 Commit-lint + DCO workflow: every PR commit through
      `scripts/commit-msg-lint.sh`, `Signed-off-by` must match the author.
    - [ ] 2.5 Dependabot (`cargo`, `github-actions`), Conventional-Commit prefixes.
    - [ ] 2.6 Create the public GitHub repo and push `main` (your go-ahead first);
@@ -288,6 +288,9 @@ step checklist under it (see `feature-development` skill).
 - 2026-12-04 — **Tool versions in one file:** `scripts/tool-versions.env`, read by
   `check.sh` and CI; docs point to it instead of repeating versions.
 - 2026-12-04 — **shellcheck** lints every repo shell script, in `check.sh` and CI.
+- 2026-12-04 — **Dependabot and the DCO:** PRs opened by `dependabot[bot]` skip
+  only the sign-off rule (bots can't certify the DCO); headers are still linted.
+  Judged by the PR author, which commits can't spoof. Merge commits are rejected.
 - 2026-12-04 — **CI installs tools with `taiki-e/install-action`** (SHA-pinned,
   checksum-verified prebuilt binaries, `fallback: none` so the job token never
   reaches cargo-binstall). Maintainer is a rust-lang org member; the action is used

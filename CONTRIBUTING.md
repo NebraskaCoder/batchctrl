@@ -65,7 +65,15 @@ Signed-off-by: Your Name <you@example.com>
   the type/scope for breaking changes.
 - One logical change per commit; the body explains why.
 
-The git hook and CI validate this with `scripts/commit-msg-lint.sh`.
+The git hook and CI validate this with `scripts/commit-msg-lint.sh`. Before
+pushing a branch, check all of its commits the way CI will:
+
+```bash
+scripts/lint-commits.sh origin/main HEAD
+```
+
+Merge commits are rejected (`main` keeps a linear history): rebase onto `main`
+instead of merging it into your branch.
 
 ## Developer Certificate of Origin (DCO)
 Every commit must be signed off. By signing off you certify the
@@ -79,7 +87,10 @@ git commit -s
 
 The `Signed-off-by` email must match the commit's author email. CI checks every
 commit in a pull request. To fix a missing sign-off on your last commit:
-`git commit --amend -s --no-edit`, then force-push your branch.
+`git commit --amend -s --no-edit`; on every commit of your branch:
+`git rebase --signoff origin/main`. Then force-push your branch. (Pull requests
+opened by Dependabot are exempt from the sign-off rule only: a bot cannot
+certify the DCO.)
 
 ## AI-assisted contributions
 AI assistance is welcome, under the same standards as all code: you are responsible
