@@ -108,9 +108,10 @@ step checklist under it (see `feature-development` skill).
    - [x] 3.2 Runner line reader (`output.rs`): pipe → lines, capped at 64 KiB
      (longer lines split, so endless output without a newline can't grow memory),
      lossy UTF-8, final line without newline kept. Unit tests on in-memory input.
-   - [ ] 3.3 `Executor` trait + `ProcessExecutor`: argv spawn (never a shell),
-     stdout/stderr reader tasks into one bounded channel of events (`Output`,
-     then `Exited`), child killed on drop. Deps `tokio`, `thiserror`. Integration tests with per-OS commands.
+   - [x] 3.3 `Executor` trait + `ProcessExecutor`: argv spawn (never a shell),
+     stdin null, stdout/stderr lines into a caller's bounded channel, outcome or
+     error as the return value, child killed on drop. Dep `thiserror` (`tokio`
+     arrived in 3.2). Integration tests with per-OS commands.
    - [ ] 3.4 `batchctrl-runner run [--cwd DIR] -- <program> [args…]` prints
      `out |` / `err |` lines live, then the outcome, and exits with the step's
      code; `examples/steps/count.py` and `count.sh`. Dep `anyhow`. Demo.
@@ -156,6 +157,10 @@ step checklist under it (see `feature-development` skill).
     **Deferred to here** (from Block 3): cancelling a running step through the
     `Executor` (Block 3 only kills the child when the runner drops it; stopping a
     whole process tree on Windows stays with Block 16).
+    - [ ] A step that leaves a background process holding its stdout/stderr open
+      (`sh -c 'daemon &'`) keeps the runner waiting after the step exits. Handle
+      the step's process tree (process group on Unix; Job Objects on Windows, with
+      Block 16) so the runner stops waiting, or kills leftovers, when the step ends.
 12. [ ] **Rerun:** whole run, from a step, single step (new attempts, history kept).
 13. [ ] **Organizations, teams, users.** User accounts, org and team membership,
     team-owned job definitions and (later) agent configs, permissions/scopes granted

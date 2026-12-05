@@ -16,5 +16,7 @@ path = "src/main.rs"
 workspace = true
 
 [dependencies]
+batchctrl-core.workspace = true
 clap.workspace = true
+thiserror.workspace = true
 tokio.workspace = true

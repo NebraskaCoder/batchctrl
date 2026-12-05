@@ -8,4 +8,5 @@
 //! The binary (`src/main.rs`) only parses its command line and calls into this
 //! library, so the logic here can be tested directly.
 
+pub mod executor;
 pub mod output;
