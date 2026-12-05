@@ -17,7 +17,7 @@ signoff="Signed-off-by: Ada Lovelace <ada@example.com>"
 expect() {
   local want="$1" name="$2" message="$3" email="${4:-}" got
   printf '%b' "$message" > "$work/msg"
-  if bash "$lint" "$work/msg" $email 2>/dev/null; then got=pass; else got=fail; fi
+  if bash "$lint" "$work/msg" ${email:+"$email"} 2>/dev/null; then got=pass; else got=fail; fi
   if [[ "$got" == "$want" ]]; then
     echo "ok   $name"
   else

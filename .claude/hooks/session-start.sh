@@ -14,7 +14,12 @@ if [[ -f "$roadmap" ]]; then
   awk '/^## .*Start here/{p=1; print; next} p && /^## /{exit} p' "$roadmap"
 fi
 
-latest_handoff="$(ls -1t "$repo_root"/temp/handoffs/*.md 2>/dev/null | head -n 1 || true)"
+# Handoff names start with a timestamp (YYYY-MM-DD-HHMM), so the glob's sorted
+# order puts the newest last. An unmatched glob stays literal; -f filters it out.
+latest_handoff=""
+for handoff in "$repo_root"/temp/handoffs/*.md; do
+  [[ -f "$handoff" ]] && latest_handoff="$handoff"
+done
 if [[ -n "$latest_handoff" ]]; then
   echo "=== Latest handoff: ${latest_handoff#"$repo_root"/} (read it before starting) ==="
 fi
