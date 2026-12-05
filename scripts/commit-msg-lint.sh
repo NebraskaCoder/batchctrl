@@ -52,10 +52,12 @@ if [[ -n "$second_line" ]]; then
 fi
 
 signoff_regex='^Signed-off-by: .+ <[^>]+>$'
-if ! printf '%s\n' "$message" | grep -Eq "$signoff_regex"; then
+# Here-strings (<<<) instead of `printf | grep -q`: with pipefail, grep -q
+# exiting early can fail printf with SIGPIPE and make a match look like a miss.
+if ! grep -Eq "$signoff_regex" <<<"$message"; then
   errors+=("Missing 'Signed-off-by: Name <email>' trailer. Commit with 'git commit -s' (DCO).")
 elif [[ -n "$expected_email" ]] &&
-  ! printf '%s\n' "$message" | grep -Fq "<${expected_email}>"; then
+  ! grep -Fq "<${expected_email}>" <<<"$message"; then
   errors+=("No Signed-off-by trailer matches the commit author email <${expected_email}>.")
 fi
 
