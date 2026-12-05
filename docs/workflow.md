@@ -47,9 +47,16 @@ review → commit → update the roadmap. Every block ends in a demo you can run
 - Open a PR per block or per reviewable step; the PR description says what, why,
   and how to see it working. The maintainer merges; PRs opened by an AI assistant
   are assigned to the maintainer.
-- **Merge method: rebase merge only.** Each commit is already linted and signed off,
-  and rebase keeps them intact on a linear history (squash would replace them with a
-  new, unvalidated commit).
+- **Merge method: linear history, never squash.** Each commit is already linted and
+  signed off; squash would replace them with a new, unvalidated commit.
+  - **The maintainer's PRs:** `scripts/merge-pr.sh <pr>` fast-forwards `main` to the
+    PR's head commit. GitHub's "Rebase and merge" re-creates every commit, which
+    drops their GPG signatures; pushing the head keeps the exact signed commits, and
+    GitHub marks the PR merged. The script stops unless the PR is open, targets
+    `main`, and is not from a fork; every required check passed; and
+    `scripts/check-ff-signed.sh` confirms a fast-forward of good signatures. It
+    asks before pushing (`--yes` skips that). The ruleset still applies to the push.
+  - **Contributors' PRs (forks):** "Rebase and merge" on GitHub.
 
 ## CI and quality gates
 Every PR must pass (`.github/workflows/ci.yml` and `commits.yml`):
@@ -81,7 +88,8 @@ in a PR, then rerun the script after it merges.
   the SonarQube Cloud quality gate `SonarCloud Code Analysis` (SonarQube Cloud app).
   Fork PRs get no SonarQube analysis (no OIDC token for forks), so for now they
   can't satisfy the gate; revisit when outside contributions arrive.
-- require linear history; rebase merging only
+- require linear history; rebase merging only in the GitHub UI (a fast-forward
+  push of a PR head, as `scripts/merge-pr.sh` does, also satisfies the rules)
 - no bypass: the rules apply to admins too
 
 Commit message *format* can't be enforced by a ruleset on a personal-account repo

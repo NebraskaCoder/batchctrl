@@ -103,6 +103,8 @@ the AI tool you used.
 - Describe what changed, why, and how to see it working.
 - All checks must pass: CI, commit lint/DCO, and the SonarQube Cloud quality gate.
 - PRs are merged with rebase merging, so each commit should stand on its own.
+  (The maintainer's own PRs land by fast-forwarding `main` to the PR head, which
+  keeps their signatures: see `docs/workflow.md`.)
 
 ## Security
 Report vulnerabilities privately, never in a public issue or PR: see

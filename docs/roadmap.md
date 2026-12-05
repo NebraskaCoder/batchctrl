@@ -4,30 +4,12 @@
 > note decisions, adjust next steps.
 
 ## ▶ Start here (next session)
-**First: document how the maintainer's PRs land** (small PR): in
-`docs/workflow.md` and `CONTRIBUTING.md`, the maintainer's own PRs merge by
-fast-forwarding `main` to the signed PR head (`git push origin <sha>:main` once all
-checks pass) instead of GitHub's "Rebase and merge", which drops GPG signatures.
-Consider `scripts/merge-pr.sh <pr>` (checks green, every commit signed, fast-forward
-only, then push). Contributors' PRs may still use "Rebase and merge".
-
-**Steps** (approved 2026-12-04, branch `docs/merge-procedure`):
-- [x] M.1 `scripts/check-ff-signed.sh <base> <head>`: `base` is an ancestor of
-  `head`, the range is not empty, every commit in it has a good signature
-  (`%G? == G`). Test `scripts/tests/check-ff-signed.test.sh` in a throwaway repo
-  (signed case uses a throwaway SSH signing key, so it runs on all three OSes).
-- [ ] M.2 `scripts/merge-pr.sh <pr> [--yes]`: PR open, base `main`, not from a
-  fork, required checks passed; fetch and match the head SHA; M.1's checks;
-  summary + confirmation prompt (`--yes` skips it); push that SHA to `main`;
-  wait for the PR to show as merged.
-- [ ] M.3 Docs: `docs/workflow.md` "Merge method", `CONTRIBUTING.md` Pull requests,
-  roadmap → "Start here" points at Block 3.
-
-**Then: Block 3 — Runner runs one step locally.** Use the `feature-development`
-skill: write Block 3's step checklist below, get it approved, then go one step at a
-time. The repo is public and `main` is protected: every change goes through a
-branch and a PR assigned to the maintainer, who approves each merge. Block 3 also
-adds a Windows build of the runner to CI (see Block 2's note).
+**Block 3 — Runner runs one step locally.** Use the `feature-development` skill:
+write Block 3's step checklist below, get it approved, then go one step at a time.
+The repo is public and `main` is protected: every change goes through a branch and
+a PR assigned to the maintainer, who approves each merge; merge with
+`scripts/merge-pr.sh <pr>` (see `docs/workflow.md`). Block 3 also adds a Windows
+build of the runner to CI (see Block 2's note).
 
 ## Done
 - [x] Project memory scaffolded (`CLAUDE.md`, `docs/`) — 2026-10-11
@@ -40,6 +22,9 @@ adds a Windows build of the runner to CI (see Block 2's note).
 - [x] **Block 2: GitHub + CI + quality gates** — public repo, CI (`check.sh`,
   tooling tests on macOS/Windows), commit lint + DCO, Dependabot, SonarQube Cloud
   (secretless), ruleset on `main`, `SECURITY.md` — 2026-12-04
+- [x] Signed merges: `scripts/merge-pr.sh` fast-forwards `main` to the
+  maintainer's signed PR head (`scripts/check-ff-signed.sh` + test); documented
+  in `docs/workflow.md` and `CONTRIBUTING.md` — 2026-12-04
 
 ## Phase 1: building blocks (one at a time, each ends in something visible)
 Each block is small enough to review in one sitting and ends with a demo you can run
@@ -351,3 +336,8 @@ step checklist under it (see `feature-development` skill).
   more script to maintain).
 - 2026-12-03 — **Pace:** slow, reviewable increments; the user reviews code and may
   pivot decisions. Each building block must end in something visibly running.
+- 2026-12-04 — **Merging the maintainer's PRs:** fast-forward `main` to the signed
+  PR head with `scripts/merge-pr.sh` (checks green, every commit `%G? == G`,
+  confirmation prompt), not GitHub's "Rebase and merge", which re-creates commits
+  unsigned. Contributors' fork PRs still use "Rebase and merge". The signature
+  check accepts any key git trusts rather than pinning the maintainer's key.
