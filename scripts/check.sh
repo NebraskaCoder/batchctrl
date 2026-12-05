@@ -81,6 +81,21 @@ require_tool() {
   fi
 }
 
+# msrv_check: the workspace `rust-version` (MSRV) must equal the major.minor of
+# the toolchain pinned in rust-toolchain.toml (roadmap decision), so a
+# toolchain bump (e.g. from Dependabot) fails until rust-version follows.
+# Patch releases don't change the MSRV, so they are ignored.
+msrv_check() {
+  local channel msrv
+  channel="$(sed -n 's/^channel = "\([0-9]*\.[0-9]*\).*"$/\1/p' rust-toolchain.toml)"
+  msrv="$(sed -n 's/^rust-version = "\([0-9]*\.[0-9]*\).*"$/\1/p' Cargo.toml)"
+  echo "toolchain $channel, rust-version $msrv"
+  if [ -z "$channel" ] || [ "$channel" != "$msrv" ]; then
+    echo "error: set rust-version = \"$channel\" in Cargo.toml to match rust-toolchain.toml" >&2
+    return 1
+  fi
+}
+
 # docs_check: builds rustdoc for the workspace, treating doc warnings as errors.
 docs_check() {
   RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features --locked
@@ -101,6 +116,7 @@ require_tool shellcheck "$SHELLCHECK_VERSION" \
 # --no-self-update: a check must not upgrade rustup itself.
 rustup toolchain install --no-self-update
 
+run_check "MSRV matches toolchain" msrv_check
 run_check "Format" cargo fmt --all --check
 run_check "Lint (clippy)" cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 run_check "Test" cargo test --workspace --all-features --locked

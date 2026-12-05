@@ -75,7 +75,8 @@ step checklist under it (see `feature-development` skill).
      (First real run: step 2.6.)
    - [x] 2.4 Commit-lint + DCO workflow: every PR commit through
      `scripts/commit-msg-lint.sh`, `Signed-off-by` must match the author.
-   - [ ] 2.5 Dependabot (`cargo`, `github-actions`), Conventional-Commit prefixes.
+   - [x] 2.5 Dependabot (`cargo`, `github-actions`, `rust-toolchain`), weekly,
+     grouped, Conventional-Commit prefixes; `check.sh` checks MSRV = toolchain.
    - [ ] 2.6 Create the public GitHub repo and push `main` (your go-ahead first);
      repo settings: rebase merging only, auto-delete merged branches.
      *See:* CI runs green on `main` on GitHub.
@@ -291,6 +292,10 @@ step checklist under it (see `feature-development` skill).
 - 2026-12-04 — **Dependabot and the DCO:** PRs opened by `dependabot[bot]` skip
   only the sign-off rule (bots can't certify the DCO); headers are still linted.
   Judged by the PR author, which commits can't spoof. Merge commits are rejected.
+- 2026-12-04 — **Dependabot:** `cargo`, `github-actions` (SHA pins + version
+  comments), and `rust-toolchain`; weekly; one group per ecosystem; default
+  cooldown. `check.sh` fails when `rust-version` ≠ the toolchain's major.minor, so
+  a toolchain bump PR needs the MSRV bump added before it can merge.
 - 2026-12-04 — **CI installs tools with `taiki-e/install-action`** (SHA-pinned,
   checksum-verified prebuilt binaries, `fallback: none` so the job token never
   reaches cargo-binstall). Maintainer is a rust-lang org member; the action is used
