@@ -4,12 +4,10 @@
 > note decisions, adjust next steps.
 
 ## ▶ Start here (next session)
-**Block 4 — Controller ↔ runner link.** Use the `feature-development` skill: write
-Block 4's step checklist below (including its "Deferred to here" items), get it
-approved, then go one step at a time. Choices to confirm first: the gRPC stack
-(e.g. `tonic`), how a runner authenticates when it registers, and the step
-environment allowlist. Every change goes through a branch and a PR assigned to the
-maintainer; merge with `scripts/merge-pr.sh <pr>` (see `docs/workflow.md`).
+**Block 4 — Controller ↔ runner link**, in progress on branch
+`feat/controller-runner-link` (one PR). Plan approved 2026-12-05; continue with the
+first unticked step under Block 4 using the `feature-development` skill. Merge with
+`scripts/merge-pr.sh <pr>` (see `docs/workflow.md`).
 
 ## Done
 - [x] Project memory scaffolded (`CLAUDE.md`, `docs/`) — 2026-10-11
@@ -129,13 +127,37 @@ step checklist under it (see `feature-development` skill).
    controller dispatches a step; logs stream back. *See:* logs appear live in the
    controller's terminal, from a separate runner process.
 
-   **Deferred to here** (from Block 3):
-   - [ ] Step environment: Block 3 steps inherit the runner's environment. Once the
-     runner holds controller credentials, start steps from a cleared environment
-     plus an allowlist (`PATH`, `HOME`, `LANG`, temp dirs; `SystemRoot` etc. on
-     Windows) and the step's declared env, so steps can't read runner secrets.
-   - [ ] Evaluate adding `tracing` (structured logs) for runner/controller lifecycle
-     events.
+   **Steps** (approved 2026-12-05; branch `feat/controller-runner-link`, one PR):
+   - [ ] 4.1 Step environment (deferred from Block 3): `ProcessExecutor` starts
+     every step from a cleared environment plus a fixed per-OS allowlist plus the
+     step's declared env; also applies to `run`. Unix (Linux, macOS, BSDs):
+     `PATH HOME USER LOGNAME LANG LC_ALL LC_CTYPE TZ TMPDIR`. Windows: `PATH
+     PATHEXT SystemRoot SystemDrive windir COMSPEC TEMP TMP USERPROFILE HOMEDRIVE
+     HOMEPATH APPDATA LOCALAPPDATA ProgramData ProgramFiles NUMBER_OF_PROCESSORS
+     PROCESSOR_ARCHITECTURE`.
+     Per-OS tests. *See:* `run -- env` shows only allowlisted variables.
+   - [ ] 4.2 `tracing` + `tracing-subscriber` (`RUST_LOG` filter) for runner and
+     controller lifecycle events (evaluation deferred from Block 3: adopted).
+   - [ ] 4.3 Protocol: `proto/batchctrl/runner/v1/runner.proto` (bidirectional
+     `Connect` stream: runner → `Hello`, `OutputLine`, `StepFinished`; controller
+     → `Welcome`, `DispatchStep`), codegen in `core` (`tonic-prost-build` +
+     `protox`, no system `protoc`), conversions to/from the `core` step types.
+     Unit tests.
+   - [ ] 4.4 Controller `serve [--listen ADDR]` (default `127.0.0.1`; refuses a
+     non-loopback address while there is no TLS) with a bearer-token check
+     (constant-time, token from env var or file, never a CLI argument), 1 MiB
+     message cap; runner `connect --controller URL` sends `Hello` and stays
+     connected. *See:* registration logged in two terminals; a wrong token is
+     rejected.
+   - [ ] 4.5 Dispatch: `serve --dispatch -- <program> [args…]` (temporary demo
+     trigger until the API in Block 7) sends the step to the first runner; the
+     runner runs it through its `Executor` and streams lines + outcome back; the
+     controller prints them with control characters escaped (runner output is
+     untrusted). On disconnect the runner kills its step and exits. Integration
+     test with both sides in one process. *See:* the Block 4 demo.
+   - [ ] 4.6 Docs: `architecture.md` "Runner protocol", roadmap → Done, "Start
+     here" → Block 5, demo.
+
 5. [ ] **Job definitions.** Load a YAML job of 2+ steps in different languages and run it
    end to end. Definitions load through a definition-source trait (file backend only
    for now). *See:* steps run in order, each log-streamed.
@@ -144,6 +166,10 @@ step checklist under it (see `feature-development` skill).
    resolved definition (version + params + overrides). Organization scope on every
    row and team ownership of definitions (single default org/team for now). *See:* kill the controller mid-run, restart,
    state is intact.
+
+   **Deferred to here** (from Block 4): runner reconnect with backoff after a
+   lost connection (Block 4's runner kills its step and exits).
+
 7. [ ] **HTTP API + CLI.** Operation catalog exposed as an HTTP API (OpenAPI spec), API
    tokens with scopes, `batchctrl` CLI as a pure API client (`--json`). *See:* start a
    job and tail its logs from the CLI, and via `curl`.
@@ -169,10 +195,20 @@ step checklist under it (see `feature-development` skill).
     team-owned job definitions and (later) agent configs, permissions/scopes granted
     per team; tokens belong to a user or a team service account. *See:* two teams in
     one org, each seeing and controlling only its own jobs.
+
+    **Deferred to here** (from Block 4): per-runner registration tokens stored in
+    the database (scoped, revocable) instead of Block 4's one shared token.
+
 14. [ ] **Executor abstraction + containers.** Runner `Executor` trait (process
     executor exists since Block 3); per-step containers via Docker, then Kubernetes Jobs; custom step images.
 15. [ ] **Runner packaging.** RPM/DEB (`cargo-deb`, `cargo-generate-rpm`, systemd unit),
     static musl container image.
+
+    **Deferred to here** (from Block 4): TLS (rustls) on the controller ↔ runner
+    gRPC link, then allow non-loopback listen addresses. Required before any
+    multi-host use: the runner token and dispatched commands must not cross a
+    network in plaintext.
+
 16. [ ] **Windows runner.** Windows process executor (Job Objects for cancel, pause
     semantics without suspend), PowerShell/`.exe` steps, Windows Service, MSI/winget
     packaging. *See:* a job running steps on a Windows runner, cancelled cleanly.
@@ -393,3 +429,15 @@ step checklist under it (see `feature-development` skill).
   by the user); cleared + allowlist once the runner holds credentials (Block 4).
 - 2026-12-04 — **Deferrals:** anything held off is written into this roadmap under
   the block that picks it up or evaluates it (or the backlog, with a trigger).
+- 2026-12-05 — **Runner protocol: gRPC with `tonic` + `prost`** (0.14), one
+  bidirectional `Connect` stream dialed out by the runner (runners never accept
+  connections). Protobuf compiled by `protox` (pure Rust) so no `protoc` install
+  is needed on dev machines or CI. Generated code lives in `core`.
+- 2026-12-05 — **Runner auth (Block 4):** one shared bearer token from an env var
+  or file (never a CLI argument), compared in constant time (`subtle`); controller
+  listens on loopback only until TLS (Block 15); per-runner DB tokens in Block 13.
+- 2026-12-05 — **Step environment:** cleared + fixed per-OS allowlist + the step's
+  env, for dispatched steps and local `run` alike; configurable with job
+  definitions (Block 5).
+- 2026-12-05 — **Logging: `tracing` + `tracing-subscriber`** for lifecycle events
+  (`RUST_LOG`); step output stays plain printed lines.
