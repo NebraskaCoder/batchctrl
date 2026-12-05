@@ -70,8 +70,10 @@ in a PR, then rerun the script after it merges.
   single maintainer; raise later); review threads must be resolved
 - require status checks, each tied to the GitHub Actions app so no other source
   can satisfy it: `check.sh (Linux)`, `tooling tests (macos-latest)`,
-  `tooling tests (windows-latest)`, `commit lint + DCO` (SonarQube Cloud quality
-  gate added in Block 2)
+  `tooling tests (windows-latest)`, `commit lint + DCO` (GitHub Actions app), and
+  the SonarQube Cloud quality gate `SonarCloud Code Analysis` (SonarQube Cloud app).
+  Fork PRs get no SonarQube analysis (no OIDC token for forks), so for now they
+  can't satisfy the gate; revisit when outside contributions arrive.
 - require linear history; rebase merging only
 - no bypass: the rules apply to admins too
 
