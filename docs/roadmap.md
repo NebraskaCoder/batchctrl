@@ -4,12 +4,12 @@
 > note decisions, adjust next steps.
 
 ## ▶ Start here (next session)
-**Block 3 — Runner runs one step locally.** Use the `feature-development` skill:
-write Block 3's step checklist below, get it approved, then go one step at a time.
-The repo is public and `main` is protected: every change goes through a branch and
-a PR assigned to the maintainer, who approves each merge; merge with
-`scripts/merge-pr.sh <pr>` (see `docs/workflow.md`). Block 3 also adds a Windows
-build of the runner to CI (see Block 2's note).
+**Block 4 — Controller ↔ runner link.** Use the `feature-development` skill: write
+Block 4's step checklist below (including its "Deferred to here" items), get it
+approved, then go one step at a time. Choices to confirm first: the gRPC stack
+(e.g. `tonic`), how a runner authenticates when it registers, and the step
+environment allowlist. Every change goes through a branch and a PR assigned to the
+maintainer; merge with `scripts/merge-pr.sh <pr>` (see `docs/workflow.md`).
 
 ## Done
 - [x] Project memory scaffolded (`CLAUDE.md`, `docs/`) — 2026-10-11
@@ -25,6 +25,9 @@ build of the runner to CI (see Block 2's note).
 - [x] Signed merges: `scripts/merge-pr.sh` fast-forwards `main` to the
   maintainer's signed PR head (`scripts/check-ff-signed.sh` + test); documented
   in `docs/workflow.md` and `CONTRIBUTING.md` — 2026-12-04
+- [x] **Block 3: Runner runs one step locally** — `core` step types, length-capped
+  line reader, `Executor` trait + `ProcessExecutor`, `batchctrl-runner run`, example
+  steps, Windows build + tests in CI — 2026-12-04
 
 ## Phase 1: building blocks (one at a time, each ends in something visible)
 Each block is small enough to review in one sitting and ends with a demo you can run
@@ -98,7 +101,7 @@ step checklist under it (see `feature-development` skill).
      protected sooner; 2.7 adds the quality gate to the required checks.)
    - [x] 2.9 Docs: `docs/workflow.md`, `CONTRIBUTING.md`, `SECURITY.md` (private
      vulnerability reporting), roadmap → Done, demo.
-3. [ ] **Runner runs one step locally.** Spawns a command, streams stdout/stderr live,
+3. [x] **Runner runs one step locally.** Spawns a command, streams stdout/stderr live,
    reports exit code. *See:* a Python and a shell step print live in the terminal.
 
    **Steps** (approved 2026-12-04; branch `feat/runner-local-step`, one PR):
@@ -117,7 +120,7 @@ step checklist under it (see `feature-development` skill).
      code; `examples/steps/count.py` and `count.sh`. Dep `anyhow`. Demo.
    - [x] 3.5 CI: `windows-latest` job builds and tests the runner; after merge, add
      it to the ruleset's required checks (`scripts/apply-ruleset.sh`).
-   - [ ] 3.6 Docs: `architecture.md` (drop _Proposed_ where now decided), roadmap
+   - [x] 3.6 Docs: `architecture.md` (drop _Proposed_ where now decided), roadmap
      → Done, "Start here" → Block 4.
 
    Ordering between stdout and stderr lines is approximate (separate pipes);

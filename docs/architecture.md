@@ -30,7 +30,8 @@ Phase 2 adds `pending → gating → queued | rejected` when a pre-run gate is c
 - Logs and outputs are captured per attempt.
 - Each run snapshots its resolved definition (definition version + params + any
   overrides) at creation; reruns and audits use the snapshot.
-- **Executors:** the runner executes steps through an `Executor` trait. Backends:
+- **Executors** (trait decided 2026-12-04, Block 3): the runner executes steps
+  through an `Executor` trait (`crates/runner/src/executor.rs`). Backends:
   process, Docker, Kubernetes Jobs (phase 1); cloud batch services and raw cloud
   compute (phase 3, multi-provider). Cloud executors run inside the user's cloud, so
   credentials stay there.
@@ -51,6 +52,26 @@ in all of them.
   API or as a Kubernetes Job. The step declares its image.
 - **Custom images:** steps may name any user-provided image (container mode), and users
   may build custom runner images on top of the base runner image (process mode).
+
+### Process executor (decided 2026-12-04, Block 3)
+How process mode runs a step today (`ProcessExecutor`):
+- **Command:** a program plus an argument list (`StepCommand` in `core`), started
+  directly, never through a shell; a step that wants a shell names it as the program.
+  Optional working directory and extra environment variables.
+- **Input:** no stdin, so a step cannot read the runner's terminal.
+- **Environment:** inherited from the runner plus the step's variables, for now;
+  a cleared environment plus an allowlist arrives with controller credentials
+  (roadmap, Block 4).
+- **Output:** stdout and stderr are read as lines (no line ending; invalid UTF-8
+  replaced; lines over 64 KiB split, so output cannot grow runner memory) and sent
+  through a bounded channel as they arrive. Each stream stays in order; ordering
+  between the two is approximate.
+- **Result:** `StepOutcome`: exited with a code (`0` = success), or killed by a
+  signal (Unix). A step that runs and fails is an outcome; failing to start, read,
+  or wait for it is an `ExecutorError`.
+- **Lifetime:** the child is killed if the runner abandons the run. Cancelling,
+  pausing, and process-tree handling (background processes that outlive the step)
+  are roadmap Blocks 11 and 16.
 
 ## Control surfaces (decided 2026-12-03)
 - **Operation catalog:** the controller defines each capability once (start run, status,
