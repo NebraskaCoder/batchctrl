@@ -80,9 +80,9 @@ step checklist under it (see `feature-development` skill).
    - [x] 2.6 Create the public GitHub repo and push `main` (your go-ahead first);
      repo settings: rebase merging only, auto-delete merged branches.
      *See:* CI runs green on `main` on GitHub.
-   - [ ] 2.7 SonarQube Cloud (you create the project + `SONAR_TOKEN` secret):
+   - [x] 2.7 SonarQube Cloud (secretless OIDC, no stored token):
      `sonar-project.properties`, CI job with Clippy JSON + LCOV via
-     `cargo-llvm-cov`, official scan action. Lands as the first PR.
+     `cargo-llvm-cov`, official scan action. Quality gate added to the ruleset.
      *See:* the PR shows all checks and the quality gate.
    - [x] 2.8 Ruleset on `main` from a checked-in JSON
      (`.github/rulesets/main.json`, applied with `gh api`): no deletion/force push,
@@ -308,7 +308,9 @@ step checklist under it (see `feature-development` skill).
 - 2026-12-04 — **SonarQube Cloud: secretless analysis** (GitHub OIDC → 30-minute
   project token; no stored `SONAR_TOKEN`). Analysis runs in a job that executes no
   repo code; build, tests, and reports run in a separate job without
-  `id-token: write`. Automatic Analysis off.
+  `id-token: write`. Automatic Analysis off. Quality gate required in the ruleset.
+  Known gap: fork PRs get no OIDC token, so no analysis and no gate; revisit when
+  outside contributions start.
 - 2026-12-04 — **CI installs tools with `taiki-e/install-action`** (SHA-pinned,
   checksum-verified prebuilt binaries, `fallback: none` so the job token never
   reaches cargo-binstall). Maintainer is a rust-lang org member; the action is used

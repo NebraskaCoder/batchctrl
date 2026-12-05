@@ -33,7 +33,8 @@
           { "context": "check.sh (Linux)", "integration_id": 15368 },
           { "context": "tooling tests (macos-latest)", "integration_id": 15368 },
           { "context": "tooling tests (windows-latest)", "integration_id": 15368 },
-          { "context": "commit lint + DCO", "integration_id": 15368 }
+          { "context": "commit lint + DCO", "integration_id": 15368 },
+          { "context": "SonarCloud Code Analysis", "integration_id": 12526 }
         ]
       }
     }

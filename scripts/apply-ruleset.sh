@@ -11,9 +11,11 @@
 #   - 0 required approvals while there is a single maintainer; open review
 #     threads must be resolved before merging
 #   - required status checks: CI (check.sh, tooling tests on macOS and
-#     Windows) and commit lint + DCO. Each is tied to the GitHub Actions app
-#     (integration_id 15368), so a commit status from anywhere else cannot
-#     satisfy it. Branches need not be up to date with main before merging
+#     Windows) and commit lint + DCO, tied to the GitHub Actions app
+#     (integration_id 15368), plus the SonarQube Cloud quality gate
+#     ("SonarCloud Code Analysis"), tied to the SonarQube Cloud app (12526).
+#     So a commit status from anywhere else cannot satisfy them. Fork PRs get
+#     no SonarQube analysis (no OIDC token), so they can't pass the gate yet. Branches need not be up to date with main before merging
 #     (strict policy off): rebase merging replays the commits anyway, and
 #     main runs CI again after every merge.
 #   - no bypass actors: the rules apply to admins too
