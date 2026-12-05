@@ -100,9 +100,38 @@ step checklist under it (see `feature-development` skill).
      vulnerability reporting), roadmap → Done, demo.
 3. [ ] **Runner runs one step locally.** Spawns a command, streams stdout/stderr live,
    reports exit code. *See:* a Python and a shell step print live in the terminal.
+
+   **Steps** (approved 2026-12-04; branch `feat/runner-local-step`, one PR):
+   - [x] 3.1 `core` step types: `StepCommand` (program, args, optional working
+     dir, extra env), `OutputStream` (stdout/stderr), `OutputLine`, `StepOutcome`
+     (exit code or signal). No new deps. *See:* `cargo test -p batchctrl-core`.
+   - [ ] 3.2 Runner line reader (`output.rs`): pipe → lines, capped at 64 KiB
+     (longer lines split, so endless output without a newline can't grow memory),
+     lossy UTF-8, final line without newline kept. Unit tests on in-memory input.
+   - [ ] 3.3 `Executor` trait + `ProcessExecutor`: argv spawn (never a shell),
+     stdout/stderr reader tasks into one bounded channel of events (`Output`,
+     then `Exited`), child killed on drop. Deps `tokio`, `thiserror`. Integration tests with per-OS commands.
+   - [ ] 3.4 `batchctrl-runner run [--cwd DIR] -- <program> [args…]` prints
+     `out |` / `err |` lines live, then the outcome, and exits with the step's
+     code; `examples/steps/count.py` and `count.sh`. Dep `anyhow`. Demo.
+   - [ ] 3.5 CI: `windows-latest` job builds and tests the runner; after merge, add
+     it to the ruleset's required checks (`scripts/apply-ruleset.sh`).
+   - [ ] 3.6 Docs: `architecture.md` (drop _Proposed_ where now decided), roadmap
+     → Done, "Start here" → Block 4.
+
+   Ordering between stdout and stderr lines is approximate (separate pipes);
+   each stream stays in order.
 4. [ ] **Controller ↔ runner link.** Runner registers with the controller (gRPC stream);
    controller dispatches a step; logs stream back. *See:* logs appear live in the
    controller's terminal, from a separate runner process.
+
+   **Deferred to here** (from Block 3):
+   - [ ] Step environment: Block 3 steps inherit the runner's environment. Once the
+     runner holds controller credentials, start steps from a cleared environment
+     plus an allowlist (`PATH`, `HOME`, `LANG`, temp dirs; `SystemRoot` etc. on
+     Windows) and the step's declared env, so steps can't read runner secrets.
+   - [ ] Evaluate adding `tracing` (structured logs) for runner/controller lifecycle
+     events.
 5. [ ] **Job definitions.** Load a YAML job of 2+ steps in different languages and run it
    end to end. Definitions load through a definition-source trait (file backend only
    for now). *See:* steps run in order, each log-streamed.
@@ -123,13 +152,17 @@ step checklist under it (see `feature-development` skill).
    timestamp), retried with backoff, delivered from a durable outbox, delivery log
    visible via API/CLI/MCP. *See:* a run's events arrive at a local test receiver.
 11. [ ] **Pause / resume / cancel** — through API, CLI, and MCP at once.
+
+    **Deferred to here** (from Block 3): cancelling a running step through the
+    `Executor` (Block 3 only kills the child when the runner drops it; stopping a
+    whole process tree on Windows stays with Block 16).
 12. [ ] **Rerun:** whole run, from a step, single step (new attempts, history kept).
 13. [ ] **Organizations, teams, users.** User accounts, org and team membership,
     team-owned job definitions and (later) agent configs, permissions/scopes granted
     per team; tokens belong to a user or a team service account. *See:* two teams in
     one org, each seeing and controlling only its own jobs.
-14. [ ] **Executor abstraction + containers.** Runner `Executor` trait (process first);
-    per-step containers via Docker, then Kubernetes Jobs; custom step images.
+14. [ ] **Executor abstraction + containers.** Runner `Executor` trait (process
+    executor exists since Block 3); per-step containers via Docker, then Kubernetes Jobs; custom step images.
 15. [ ] **Runner packaging.** RPM/DEB (`cargo-deb`, `cargo-generate-rpm`, systemd unit),
     static musl container image.
 16. [ ] **Windows runner.** Windows process executor (Job Objects for cancel, pause
@@ -173,6 +206,10 @@ step checklist under it (see `feature-development` skill).
 - [ ] Notifications (may be built on webhooks)
 - [ ] Inbound webhooks to trigger runs (signed)
 - [ ] Helm chart; package repos (COPR, PPA/packagecloud); later distro submission
+- [ ] Evaluate `actionlint` for the GitHub workflows (deferred in Block 2). Trigger:
+  when there are more workflows than `ci.yml` and `commits.yml`.
+- [ ] Fork PRs get no SonarQube analysis (no OIDC token), so they can't pass the
+  required gate (Block 2). Trigger: before the first outside contribution.
 
 ## Notes / decisions
 - 2026-10-12 — **Topology:** runners talk only to the controller; the controller is the
@@ -341,3 +378,10 @@ step checklist under it (see `feature-development` skill).
   confirmation prompt), not GitHub's "Rebase and merge", which re-creates commits
   unsigned. Contributors' fork PRs still use "Rebase and merge". The signature
   check accepts any key git trusts rather than pinning the maintainer's key.
+- 2026-12-04 — **Block 3 dependencies:** `tokio` (only the `process`, `io-util`,
+  `rt-multi-thread`, `macros`, `sync` features), `thiserror` (library errors),
+  `anyhow` (binary mains). `tracing` held off to Block 4.
+- 2026-12-04 — **Step environment:** inherited from the runner in Block 3 (run locally
+  by the user); cleared + allowlist once the runner holds credentials (Block 4).
+- 2026-12-04 — **Deferrals:** anything held off is written into this roadmap under
+  the block that picks it up or evaluates it (or the backlog, with a trigger).

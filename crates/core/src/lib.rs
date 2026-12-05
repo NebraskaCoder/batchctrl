@@ -10,5 +10,7 @@
 //! of them. Defining these types once keeps every component in step: a change to
 //! a state or message is a compile error everywhere it is not yet handled.
 //!
-//! The crate is empty for now; types arrive with the blocks that need them (see
-//! `docs/roadmap.md`). Domain terms follow `docs/architecture.md`.
+//! Types arrive with the blocks that need them (see `docs/roadmap.md`). Domain
+//! terms follow `docs/architecture.md`.
+
+pub mod step;
