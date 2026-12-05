@@ -11,7 +11,7 @@
 #   - 0 required approvals while there is a single maintainer; open review
 #     threads must be resolved before merging
 #   - required status checks: CI (check.sh, tooling tests on macOS and
-#     Windows) and commit lint + DCO, tied to the GitHub Actions app
+#     Windows, the runner build + tests on Windows) and commit lint + DCO, tied to the GitHub Actions app
 #     (integration_id 15368), plus the SonarQube Cloud quality gate
 #     ("SonarCloud Code Analysis"), tied to the SonarQube Cloud app (12526).
 #     So a commit status from anywhere else cannot satisfy them. Fork PRs get

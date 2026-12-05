@@ -115,7 +115,7 @@ step checklist under it (see `feature-development` skill).
    - [x] 3.4 `batchctrl-runner run [--cwd DIR] -- <program> [args…]` prints
      `out |` / `err |` lines live, then the outcome, and exits with the step's
      code; `examples/steps/count.py` and `count.sh`. Dep `anyhow`. Demo.
-   - [ ] 3.5 CI: `windows-latest` job builds and tests the runner; after merge, add
+   - [x] 3.5 CI: `windows-latest` job builds and tests the runner; after merge, add
      it to the ruleset's required checks (`scripts/apply-ruleset.sh`).
    - [ ] 3.6 Docs: `architecture.md` (drop _Proposed_ where now decided), roadmap
      → Done, "Start here" → Block 4.

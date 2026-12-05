@@ -4,6 +4,9 @@
 #            cargo-deny, shellcheck, tooling tests).
 # - tooling: the bash tooling tests on macOS and Windows (Git Bash), so repo
 #            scripts keep working on every supported dev platform.
+# - runner-windows: builds the runner and runs the core and runner tests on
+#            Windows, so process handling stays portable (Windows runners
+#            are supported; see docs/architecture.md).
 # - sonar-reports + sonar: SonarQube Cloud analysis (quality gate), split in
 #            two so repo code never runs where an OIDC token is available:
 #            sonar-reports builds and tests (Clippy JSON, LCOV coverage) with a
@@ -80,6 +83,28 @@ jobs:
 
       - name: Run tooling tests
         run: bash scripts/run-tooling-tests.sh
+
+  runner-windows:
+    name: runner (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install --no-self-update
+
+      - name: Cache Rust build outputs
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Build the runner
+        run: cargo build --locked -p batchctrl-runner
+
+      - name: Test core and the runner
+        run: cargo test --locked -p batchctrl-core -p batchctrl-runner
 
   sonar-reports:
     name: SonarQube reports

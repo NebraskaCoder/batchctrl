@@ -66,6 +66,7 @@ Every PR must pass (`.github/workflows/ci.yml` and `commits.yml`):
   `scripts/commit-msg-lint.sh` with the author's email; no merge commits).
   Dependabot PRs skip only the sign-off rule, judged by the PR author.
 - tooling tests (`scripts/tests/`) on Linux, macOS, and Windows
+- the runner built and the core and runner tests run on Windows
 - SonarQube Cloud quality gate (bugs, vulnerabilities, code smells, duplication,
   coverage on new code). Clippy and LCOV coverage reports come from
   `scripts/sonar-reports.sh`; authentication is secretless (GitHub OIDC), and the
@@ -84,8 +85,8 @@ in a PR, then rerun the script after it merges.
   single maintainer; raise later); review threads must be resolved
 - require status checks, each tied to the GitHub Actions app so no other source
   can satisfy it: `check.sh (Linux)`, `tooling tests (macos-latest)`,
-  `tooling tests (windows-latest)`, `commit lint + DCO` (GitHub Actions app), and
-  the SonarQube Cloud quality gate `SonarCloud Code Analysis` (SonarQube Cloud app).
+  `tooling tests (windows-latest)`, `runner (windows-latest)`, `commit lint + DCO`
+  (GitHub Actions app), and the SonarQube Cloud quality gate `SonarCloud Code Analysis` (SonarQube Cloud app).
   Fork PRs get no SonarQube analysis (no OIDC token for forks), so for now they
   can't satisfy the gate; revisit when outside contributions arrive.
 - require linear history; rebase merging only in the GitHub UI (a fast-forward
