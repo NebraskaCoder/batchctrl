@@ -11,6 +11,18 @@ checks pass) instead of GitHub's "Rebase and merge", which drops GPG signatures.
 Consider `scripts/merge-pr.sh <pr>` (checks green, every commit signed, fast-forward
 only, then push). Contributors' PRs may still use "Rebase and merge".
 
+**Steps** (approved 2026-12-04, branch `docs/merge-procedure`):
+- [x] M.1 `scripts/check-ff-signed.sh <base> <head>`: `base` is an ancestor of
+  `head`, the range is not empty, every commit in it has a good signature
+  (`%G? == G`). Test `scripts/tests/check-ff-signed.test.sh` in a throwaway repo
+  (signed case uses a throwaway SSH signing key, so it runs on all three OSes).
+- [ ] M.2 `scripts/merge-pr.sh <pr> [--yes]`: PR open, base `main`, not from a
+  fork, required checks passed; fetch and match the head SHA; M.1's checks;
+  summary + confirmation prompt (`--yes` skips it); push that SHA to `main`;
+  wait for the PR to show as merged.
+- [ ] M.3 Docs: `docs/workflow.md` "Merge method", `CONTRIBUTING.md` Pull requests,
+  roadmap → "Start here" points at Block 3.
+
 **Then: Block 3 — Runner runs one step locally.** Use the `feature-development`
 skill: write Block 3's step checklist below, get it approved, then go one step at a
 time. The repo is public and `main` is protected: every change goes through a
