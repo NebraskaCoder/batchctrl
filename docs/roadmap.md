@@ -77,16 +77,17 @@ step checklist under it (see `feature-development` skill).
      `scripts/commit-msg-lint.sh`, `Signed-off-by` must match the author.
    - [x] 2.5 Dependabot (`cargo`, `github-actions`, `rust-toolchain`), weekly,
      grouped, Conventional-Commit prefixes; `check.sh` checks MSRV = toolchain.
-   - [ ] 2.6 Create the public GitHub repo and push `main` (your go-ahead first);
+   - [x] 2.6 Create the public GitHub repo and push `main` (your go-ahead first);
      repo settings: rebase merging only, auto-delete merged branches.
      *See:* CI runs green on `main` on GitHub.
    - [ ] 2.7 SonarQube Cloud (you create the project + `SONAR_TOKEN` secret):
      `sonar-project.properties`, CI job with Clippy JSON + LCOV via
      `cargo-llvm-cov`, official scan action. Lands as the first PR.
      *See:* the PR shows all checks and the quality gate.
-   - [ ] 2.8 Ruleset on `main` from a checked-in JSON
+   - [x] 2.8 Ruleset on `main` from a checked-in JSON
      (`.github/rulesets/main.json`, applied with `gh api`): no deletion/force push,
-     PR required, required checks, linear history.
+     PR required, required checks, linear history. (Done before 2.7 so `main` is
+     protected sooner; 2.7 adds the quality gate to the required checks.)
    - [ ] 2.9 Docs: `docs/workflow.md`, `CONTRIBUTING.md`, roadmap → Done, demo.
 3. [ ] **Runner runs one step locally.** Spawns a command, streams stdout/stderr live,
    reports exit code. *See:* a Python and a shell step print live in the terminal.
@@ -296,6 +297,18 @@ step checklist under it (see `feature-development` skill).
   comments), and `rust-toolchain`; weekly; one group per ecosystem; default
   cooldown. `check.sh` fails when `rust-version` ≠ the toolchain's major.minor, so
   a toolchain bump PR needs the MSRV bump added before it can merge.
+- 2026-12-04 — **Repo public** at github.com/NebraskaCoder/batchctrl. Settings:
+  rebase merge only, auto-delete merged branches, wiki off, secret scanning + push
+  protection, Dependabot alerts + security updates, private vulnerability
+  reporting.
+- 2026-12-04 — **Ruleset as code:** `.github/rulesets/main.json` +
+  `scripts/apply-ruleset.sh`. Required checks pinned to the GitHub Actions app
+  (`integration_id` 15368); branches need not be up to date before merging; no
+  bypass actors.
+- 2026-12-04 — **SonarQube Cloud: secretless analysis** (GitHub OIDC → 30-minute
+  project token; no stored `SONAR_TOKEN`). Analysis runs in a job that executes no
+  repo code; build, tests, and reports run in a separate job without
+  `id-token: write`. Automatic Analysis off.
 - 2026-12-04 — **CI installs tools with `taiki-e/install-action`** (SHA-pinned,
   checksum-verified prebuilt binaries, `fallback: none` so the job token never
   reaches cargo-binstall). Maintainer is a rust-lang org member; the action is used

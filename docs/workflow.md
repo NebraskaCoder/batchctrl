@@ -62,12 +62,18 @@ Every PR must pass (planned in Block 2):
   coverage on new code)
 
 ## GitHub repository rules (rulesets, not classic branch protection)
-A branch ruleset on `main` (set up in Block 2):
+A branch ruleset on `main`, defined in `.github/rulesets/main.json` and applied
+with `scripts/apply-ruleset.sh` (create or update; safe to rerun). Change the JSON
+in a PR, then rerun the script after it merges.
 - restrict deletions, block force pushes
 - require a pull request before merging (0 required approvals while there is a
-  single maintainer; raise later)
-- require status checks: CI, commit lint/DCO, SonarQube Cloud quality gate
+  single maintainer; raise later); review threads must be resolved
+- require status checks, each tied to the GitHub Actions app so no other source
+  can satisfy it: `check.sh (Linux)`, `tooling tests (macos-latest)`,
+  `tooling tests (windows-latest)`, `commit lint + DCO` (SonarQube Cloud quality
+  gate added in Block 2)
 - require linear history; rebase merging only
+- no bypass: the rules apply to admins too
 
 Commit message *format* can't be enforced by a ruleset on a personal-account repo
 (GitHub's commit metadata rules require an Enterprise organization), so the
