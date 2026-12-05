@@ -61,9 +61,12 @@ echo "==> Required checks"
 gh pr checks "$pr" --required || fail "not every required check has passed."
 
 echo "==> Fetching main and the PR head"
+# The PR head goes to its own ref: with two refspecs, FETCH_HEAD's first line
+# is main's, not the PR's.
+pr_ref="refs/remotes/origin/pr/$pr"
 git -C "$repo_root" fetch --quiet --no-tags origin \
-  "+refs/heads/main:refs/remotes/origin/main" "refs/pull/$pr/head"
-fetched_sha="$(git -C "$repo_root" rev-parse FETCH_HEAD)"
+  "+refs/heads/main:refs/remotes/origin/main" "+refs/pull/$pr/head:$pr_ref"
+fetched_sha="$(git -C "$repo_root" rev-parse "$pr_ref")"
 [[ "$fetched_sha" == "$head_sha" ]] ||
   fail "fetched head $fetched_sha is not GitHub's $head_sha (pushed meanwhile?)."
 
