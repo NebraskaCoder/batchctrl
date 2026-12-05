@@ -17,3 +17,4 @@ workspace = true
 
 [dependencies]
 clap.workspace = true
+tokio.workspace = true

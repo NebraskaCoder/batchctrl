@@ -105,7 +105,7 @@ step checklist under it (see `feature-development` skill).
    - [x] 3.1 `core` step types: `StepCommand` (program, args, optional working
      dir, extra env), `OutputStream` (stdout/stderr), `OutputLine`, `StepOutcome`
      (exit code or signal). No new deps. *See:* `cargo test -p batchctrl-core`.
-   - [ ] 3.2 Runner line reader (`output.rs`): pipe → lines, capped at 64 KiB
+   - [x] 3.2 Runner line reader (`output.rs`): pipe → lines, capped at 64 KiB
      (longer lines split, so endless output without a newline can't grow memory),
      lossy UTF-8, final line without newline kept. Unit tests on in-memory input.
    - [ ] 3.3 `Executor` trait + `ProcessExecutor`: argv spawn (never a shell),

@@ -1,9 +1,5 @@
-//! The batchctrl runner.
-//!
-//! A runner registers with a controller, receives the steps it dispatches, runs
-//! each one as an external process (later also as a container), and streams the
-//! step's output and exit status back. Runners talk only to the controller. See
-//! `docs/architecture.md`.
+//! The `batchctrl-runner` binary: parses its command line and calls into the
+//! runner library (`src/lib.rs`), which documents what a runner does.
 //!
 //! For now the binary only parses its command line; behavior arrives with the
 //! roadmap blocks that need it.
