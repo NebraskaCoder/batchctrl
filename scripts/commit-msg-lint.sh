@@ -29,8 +29,14 @@ expected_email="${2:-}"
 
 # Drop git comment lines (lines starting with '#') and trailing blank lines.
 message="$(grep -v '^#' "$msg_file" | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')"
-header="$(printf '%s\n' "$message" | head -n 1)"
-second_line="$(printf '%s\n' "$message" | sed -n '2p')"
+# Split lines with parameter expansion, not `printf | head`: under pipefail,
+# head exiting early could fail printf with SIGPIPE on a long message.
+header="${message%%$'\n'*}"
+second_line=""
+if [[ "$message" == *$'\n'* ]]; then
+  rest="${message#*$'\n'}"
+  second_line="${rest%%$'\n'*}"
+fi
 
 errors=()
 
