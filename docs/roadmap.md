@@ -69,9 +69,10 @@ step checklist under it (see `feature-development` skill).
      (cargo-deny, later cargo-llvm-cov), read by `check.sh`, CI, and referenced
      from `CONTRIBUTING.md`. Add `shellcheck` over all repo shell scripts to
      `check.sh`. *See:* `check.sh` still passes; a bad script fails it.
-   - [ ] 2.3 CI workflow (`.github/workflows/ci.yml`): `check.sh` on Linux (pinned
+   - [x] 2.3 CI workflow (`.github/workflows/ci.yml`): `check.sh` on Linux (pinned
      toolchain via `rustup toolchain install`, cargo caching); tooling tests on
      Linux, macOS, Windows. Actions pinned to SHAs, `permissions: contents: read`.
+     (First real run: step 2.6.)
    - [ ] 2.4 Commit-lint + DCO workflow: every PR commit through
      `scripts/commit-msg-lint.sh`, `Signed-off-by` must match the author.
    - [ ] 2.5 Dependabot (`cargo`, `github-actions`), Conventional-Commit prefixes.
@@ -287,5 +288,10 @@ step checklist under it (see `feature-development` skill).
 - 2026-12-04 — **Tool versions in one file:** `scripts/tool-versions.env`, read by
   `check.sh` and CI; docs point to it instead of repeating versions.
 - 2026-12-04 — **shellcheck** lints every repo shell script, in `check.sh` and CI.
+- 2026-12-04 — **CI installs tools with `taiki-e/install-action`** (SHA-pinned,
+  checksum-verified prebuilt binaries, `fallback: none` so the job token never
+  reaches cargo-binstall). Maintainer is a rust-lang org member; the action is used
+  in rust-lang and tokio-rs CI. Considered building/downloading ourselves (slower,
+  more script to maintain).
 - 2026-12-03 — **Pace:** slow, reviewable increments; the user reviews code and may
   pivot decisions. Each building block must end in something visibly running.
