@@ -22,8 +22,9 @@ pub struct StepCommand {
     pub args: Vec<String>,
     /// Directory the program starts in; `None` keeps the runner's own.
     pub working_dir: Option<PathBuf>,
-    /// Environment variables set for the step, on top of the environment it
-    /// inherits (a variable here overrides an inherited one of the same name).
+    /// Environment variables set for the step, on top of the few it inherits
+    /// from the runner (a variable here overrides an inherited one of the same
+    /// name). Steps never see the runner's whole environment.
     pub env: BTreeMap<String, String>,
 }
 

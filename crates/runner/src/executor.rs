@@ -6,6 +6,7 @@
 //! runner treat every step the same way.
 
 mod process;
+pub mod step_env;
 
 pub use process::ProcessExecutor;
 
