@@ -1,5 +1,6 @@
 //! The process backend: runs a step as a child process of the runner.
 
+use super::step_env::inherited_env;
 use super::{Executor, ExecutorError};
 use crate::output::LineReader;
 use batchctrl_core::step::{OutputLine, OutputStream, StepCommand, StepOutcome};
@@ -11,11 +12,11 @@ use tokio::sync::mpsc;
 /// Runs each step as a local child process (the architecture's process mode).
 ///
 /// The program is started directly with its argument list, never through a
-/// shell. It gets no stdin, so it cannot read the runner's terminal, and it
-/// inherits the runner's environment plus the step's own variables (see
-/// `docs/roadmap.md`, Block 4, for the planned allowlist). If the future
-/// returned by [`Executor::run`] is dropped before the step ends, the child
-/// process is killed.
+/// shell. It gets no stdin, so it cannot read the runner's terminal. Its
+/// environment starts empty and gets only the runner's allowlisted variables
+/// (see [`step_env`](super::step_env)) plus the step's own, so a step cannot
+/// read the runner's credentials. If the future returned by [`Executor::run`]
+/// is dropped before the step ends, the child process is killed.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct ProcessExecutor;
 
@@ -28,6 +29,10 @@ impl Executor for ProcessExecutor {
         let mut process = Command::new(&command.program);
         process
             .args(&command.args)
+            // Order matters: clear, then the allowlist, then the step's own
+            // variables, which may override an inherited one.
+            .env_clear()
+            .envs(inherited_env(std::env::vars_os()))
             .envs(&command.env)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())

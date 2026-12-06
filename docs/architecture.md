@@ -59,9 +59,10 @@ How process mode runs a step today (`ProcessExecutor`):
   directly, never through a shell; a step that wants a shell names it as the program.
   Optional working directory and extra environment variables.
 - **Input:** no stdin, so a step cannot read the runner's terminal.
-- **Environment:** inherited from the runner plus the step's variables, for now;
-  a cleared environment plus an allowlist arrives with controller credentials
-  (roadmap, Block 4).
+- **Environment:** starts empty, then gets the runner's variables from a fixed
+  per-OS allowlist (`PATH`, home, temp, locale, and on Windows the system
+  variables programs need; `crates/runner/src/executor/step_env.rs`), then the
+  step's own variables. A step cannot read the runner's credentials.
 - **Output:** stdout and stderr are read as lines (no line ending; invalid UTF-8
   replaced; lines over 64 KiB split, so output cannot grow runner memory) and sent
   through a bounded channel as they arrive. Each stream stays in order; ordering
