@@ -51,7 +51,7 @@ run_check() {
 list_shell_scripts() {
   local file first_line
   git ls-files | while IFS= read -r file; do
-    [ -f "$file" ] || continue
+    [[ -f "$file" ]] || continue
     IFS= read -r first_line <"$file" || true
     case "$first_line" in
       '#!/usr/bin/env bash'* | '#!/bin/bash'*) echo "$file" ;;
@@ -77,14 +77,14 @@ lint_shell_scripts() {
 require_tool() {
   local tool="$1" wanted="$2" hint="$3" installed
   shift 3
-  [ "$#" -gt 0 ] || set -- "$tool" --version
+  [[ "$#" -gt 0 ]] || set -- "$tool" --version
   if ! command -v "$tool" >/dev/null 2>&1; then
     echo "error: $tool not found. Install $tool $wanted:" >&2
     echo "  $hint" >&2
     exit 1
   fi
   installed="$("$@" | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | awk 'NR == 1')"
-  if [ "$installed" != "$wanted" ]; then
+  if [[ "$installed" != "$wanted" ]]; then
     echo "warning: $tool $installed installed; this repo uses $wanted:" >&2
     echo "  $hint" >&2
   fi
@@ -99,7 +99,7 @@ msrv_check() {
   channel="$(sed -n 's/^channel = "\([0-9]*\.[0-9]*\).*"$/\1/p' rust-toolchain.toml)"
   msrv="$(sed -n 's/^rust-version = "\([0-9]*\.[0-9]*\).*"$/\1/p' Cargo.toml)"
   echo "toolchain $channel, rust-version $msrv"
-  if [ -z "$channel" ] || [ "$channel" != "$msrv" ]; then
+  if [[ -z "$channel" || "$channel" != "$msrv" ]]; then
     echo "error: set rust-version = \"$channel\" in Cargo.toml to match rust-toolchain.toml" >&2
     return 1
   fi
@@ -145,7 +145,7 @@ echo
 echo "==> Summary"
 failed=0
 for i in "${!names[@]}"; do
-  if [ "${results[$i]}" = "pass" ]; then
+  if [[ "${results[$i]}" = "pass" ]]; then
     echo "  ✓ ${names[$i]}"
   else
     echo "  ✗ ${names[$i]}"
@@ -153,7 +153,7 @@ for i in "${!names[@]}"; do
   fi
 done
 
-if [ "$failed" -ne 0 ]; then
+if [[ "$failed" -ne 0 ]]; then
   echo
   echo "check.sh: FAILED (see the output above for details)" >&2
   exit 1
