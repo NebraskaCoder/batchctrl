@@ -17,4 +17,6 @@
 pub mod logging;
 #[cfg(feature = "protocol")]
 pub mod protocol;
+pub mod secret;
 pub mod step;
+pub mod token;
