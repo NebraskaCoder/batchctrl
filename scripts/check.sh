@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # check.sh: the one check that must pass after every change.
 #
-# Runs every check (formatting, lints, tests, docs, dependency policy, tooling
-# tests), prints a pass/fail summary, and exits non-zero if any check failed.
+# Runs every check (formatting, lints, tests with a line-coverage minimum, docs,
+# dependency policy, tooling tests), prints a pass/fail summary, and exits non-zero if any check failed.
 # It does not stop at the first failure, so one run shows every problem.
 # Used locally before each commit and by CI (.github/workflows/ci.yml), so
 # "passes locally" and "passes CI" mean the same thing.
@@ -10,7 +10,8 @@
 # Usage: scripts/check.sh            (from any directory)
 #
 # Requires: rustup (with the toolchain pinned in rust-toolchain.toml), and
-# cargo-deny and shellcheck at the versions in scripts/tool-versions.env.
+# cargo-deny, cargo-llvm-cov, and shellcheck at the versions in
+# scripts/tool-versions.env.
 # Runs on Linux, macOS (bash 3.2+), and Windows (Git Bash).
 
 set -euo pipefail
@@ -18,9 +19,14 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root"
 
-# Tool versions shared with CI: CARGO_DENY_VERSION, SHELLCHECK_VERSION.
+# Tool versions shared with CI: CARGO_DENY_VERSION, CARGO_LLVM_COV_VERSION,
+# SHELLCHECK_VERSION.
 # shellcheck source=scripts/tool-versions.env
 . scripts/tool-versions.env
+
+# Minimum line coverage of the workspace, in percent (roadmap decision
+# 2026-12-07). Lines that only run on another OS count as uncovered here.
+MIN_LINE_COVERAGE=95
 
 names=()
 results=()
@@ -62,19 +68,22 @@ lint_shell_scripts() {
   shellcheck -x "${scripts[@]}"
 }
 
-# require_tool <command> <wanted-version> <install-hint>: exits if <command> is
-# missing; warns (does not fail) on a different version, since CI runs the
-# exact pinned version and has the final say. The installed version is the
-# first X.Y.Z number in `<command> --version` (awk, not head, reads all input
-# so pipefail never sees a SIGPIPE).
+# require_tool <command> <wanted-version> <install-hint> [version-command...]:
+# exits if <command> is missing; warns (does not fail) on a different version,
+# since CI runs the exact pinned version and has the final say. The installed
+# version is the first X.Y.Z number printed by the version command (default
+# `<command> --version`; awk, not head, reads all input so pipefail never sees
+# a SIGPIPE).
 require_tool() {
   local tool="$1" wanted="$2" hint="$3" installed
+  shift 3
+  [ "$#" -gt 0 ] || set -- "$tool" --version
   if ! command -v "$tool" >/dev/null 2>&1; then
     echo "error: $tool not found. Install $tool $wanted:" >&2
     echo "  $hint" >&2
     exit 1
   fi
-  installed="$("$tool" --version | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | awk 'NR == 1')"
+  installed="$("$@" | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | awk 'NR == 1')"
   if [ "$installed" != "$wanted" ]; then
     echo "warning: $tool $installed installed; this repo uses $wanted:" >&2
     echo "  $hint" >&2
@@ -108,6 +117,9 @@ if ! command -v rustup >/dev/null 2>&1; then
 fi
 require_tool cargo-deny "$CARGO_DENY_VERSION" \
   "cargo install cargo-deny --version $CARGO_DENY_VERSION --locked"
+require_tool cargo-llvm-cov "$CARGO_LLVM_COV_VERSION" \
+  "cargo install cargo-llvm-cov --version $CARGO_LLVM_COV_VERSION --locked" \
+  cargo llvm-cov --version
 require_tool shellcheck "$SHELLCHECK_VERSION" \
   "see https://github.com/koalaman/shellcheck#installing (e.g. brew/apt install shellcheck)"
 
@@ -119,7 +131,11 @@ rustup toolchain install --no-self-update
 run_check "MSRV matches toolchain" msrv_check
 run_check "Format" cargo fmt --all --check
 run_check "Lint (clippy)" cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
-run_check "Test" cargo test --workspace --all-features --locked
+# Tests run once, instrumented: a failing test or coverage below the minimum
+# fails this check. Coverage includes the binaries that tests start.
+run_check "Test + coverage (>= ${MIN_LINE_COVERAGE}% lines)" \
+  cargo llvm-cov --workspace --all-features --locked --summary-only \
+  --fail-under-lines "$MIN_LINE_COVERAGE"
 run_check "Docs" docs_check
 run_check "Dependencies (cargo-deny)" cargo deny check
 run_check "Shell scripts (shellcheck)" lint_shell_scripts

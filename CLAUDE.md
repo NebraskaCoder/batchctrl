@@ -31,7 +31,8 @@ All Rust (Cargo workspace), Postgres, YAML job definitions, React UI, MCP via `r
 
 ## Build & test
 `scripts/check.sh` is the one check that must pass after every change: MSRV equals
-the pinned toolchain, rustfmt, clippy `-D warnings` (pedantic on), tests, rustdoc
+the pinned toolchain, rustfmt, clippy `-D warnings` (pedantic on), tests with at
+least 95% line coverage (`cargo-llvm-cov`; test binaries end to end), rustdoc
 `-D warnings`, cargo-deny, shellcheck, and the tooling tests in `scripts/tests/`. It
 runs all checks and prints a summary. Tool versions: `scripts/tool-versions.env`. Cargo
 lives in `~/.cargo/bin`; if a shell can't find it, run `. "$HOME/.cargo/env"` first.

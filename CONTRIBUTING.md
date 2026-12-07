@@ -14,7 +14,8 @@ Prerequisites:
   `winget install jqlang.jq`)
 - Rust via [rustup](https://rustup.rs/). The exact toolchain version is pinned in
   `rust-toolchain.toml`.
-- [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny) and
+- [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny),
+  [`cargo-llvm-cov`](https://github.com/taiki-e/cargo-llvm-cov), and
   [`shellcheck`](https://github.com/koalaman/shellcheck) at the versions pinned in
   `scripts/tool-versions.env`. shellcheck: `brew install shellcheck`,
   `apt install shellcheck`, `winget install koalaman.shellcheck`, or a release
@@ -25,12 +26,14 @@ After cloning, run once from the repo root:
 ```bash
 git config core.hooksPath .githooks                     # enable the repo's git hooks
 rustup toolchain install                                # install the pinned toolchain
-(. scripts/tool-versions.env &&                         # dependency checks
-  cargo install cargo-deny --version "$CARGO_DENY_VERSION" --locked)
+(. scripts/tool-versions.env &&                         # dependency checks, coverage
+  cargo install cargo-deny --version "$CARGO_DENY_VERSION" --locked &&
+  cargo install cargo-llvm-cov --version "$CARGO_LLVM_COV_VERSION" --locked)
 ```
 
-Then, before every commit, run the one check (formatting, lints, tests, docs,
-dependency policy, shell script lint, tooling tests). CI runs the same script:
+Then, before every commit, run the one check (formatting, lints, tests with at
+least 95% line coverage, docs, dependency policy, shell script lint, tooling
+tests). CI runs the same script:
 
 ```bash
 scripts/check.sh

@@ -441,3 +441,7 @@ step checklist under it (see `feature-development` skill).
   definitions (Block 5).
 - 2026-12-05 — **Logging: `tracing` + `tracing-subscriber`** for lifecycle events
   (`RUST_LOG`); step output stays plain printed lines.
+- 2026-12-07 — **Coverage: at least 95% line coverage** of the workspace,
+  enforced by `scripts/check.sh` (`cargo llvm-cov --fail-under-lines`), so locally
+  and in CI. Binaries are tested end to end. `llvm-tools-preview` is a pinned
+  toolchain component. SonarQube's gate (80% on new code) stays as a second check.
