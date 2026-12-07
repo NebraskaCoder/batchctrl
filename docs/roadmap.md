@@ -168,6 +168,11 @@ step checklist under it (see `feature-development` skill).
      controller prints them with control characters escaped (runner output is
      untrusted). On disconnect the runner kills its step and exits. Integration
      test with both sides in one process. *See:* the Block 4 demo.
+     Localization (decision 2026-12-07): `StepFinished`'s free-text `error`
+     becomes structured: a kind enum (could not start, output failed, wait
+     failed, ...) plus diagnostic detail (the OS's text, shown as is), so the UI
+     can phrase it in any language. A protocol change; confirm the shape with the
+     maintainer when 4.5 starts.
    - [ ] 4.6 Docs: `architecture.md` "Runner protocol", roadmap → Done, "Start
      here" → Block 5, demo.
 
@@ -192,11 +197,23 @@ step checklist under it (see `feature-development` skill).
    bodies give no service hints; rate limiting. The API listens on its own port,
    separate from the runner listener.
 
+   **Localization** (decision 2026-12-07): every API error carries a stable
+   machine `code` (e.g. `run.not_found`), its parameters, and a default English
+   `message`, so clients can show it in any language without parsing English.
+   Timestamps go out as ISO-8601 UTC and numbers as plain values; clients
+   format them. The CLI shows errors from the code and parameters.
+
 8. [ ] **MCP server.** `/mcp` (streamable HTTP, `rmcp`) with tools generated from the
    operation catalog; `batchctrl mcp` stdio bridge. *See:* Claude Code starts a job
    and reads its logs through MCP.
 9. [ ] **Live view.** Realtime stream (`LISTEN/NOTIFY` → SSE/WebSocket); minimal React
    page. *See:* a run updating in the browser.
+
+   **Localization** (decision 2026-12-07): an i18n framework from the first
+   component: every UI string goes through a message catalog (English only at
+   first), dates and numbers through `Intl`. Choose the library when the block
+   starts.
+
 10. [ ] **Outbound webhooks.** Subscriptions to controller events; signed (HMAC +
    timestamp), retried with backoff, delivered from a durable outbox, delivery log
    visible via API/CLI/MCP. *See:* a run's events arrive at a local test receiver.
@@ -217,6 +234,9 @@ step checklist under it (see `feature-development` skill).
 
     **Deferred to here** (from Block 4): per-runner registration tokens stored in
     the database (scoped, revocable) instead of Block 4's one shared token.
+
+    **Localization** (decision 2026-12-07): a locale preference per user,
+    falling back to the browser's `Accept-Language`.
 
 14. [ ] **Executor abstraction + containers.** Runner `Executor` trait (process
     executor exists since Block 3); per-step containers via Docker, then Kubernetes Jobs; custom step images.
@@ -281,6 +301,10 @@ step checklist under it (see `feature-development` skill).
 - [ ] Helm chart; package repos (COPR, PPA/packagecloud); later distro submission
 - [ ] Evaluate `actionlint` for the GitHub workflows (deferred in Block 2). Trigger:
   when there are more workflows than `ci.yml` and `commits.yml`.
+- [ ] **Localization** (decision 2026-12-07): translations of the UI and the
+  API's default messages, localized CLI messages and `--help` (evaluate Fluent),
+  locale negotiation, translator workflow and contributor docs. Trigger: the UI
+  is stable, or a contributor offers a translation.
 - [ ] Fork PRs get no SonarQube analysis (no OIDC token), so they can't pass the
   required gate (Block 2). Trigger: before the first outside contribution.
 
@@ -486,3 +510,11 @@ step checklist under it (see `feature-development` skill).
   (Block 15) gates the connection, and failure closes it silently. The HTTP API
   can't be silent, so it does the next best thing (uniform `404`, no
   fingerprints; Block 7).
+- 2026-12-07 — **Localization:** designed for early, translated late. Operator-
+  and machine-facing text stays English and is never localized: logs, the runner
+  protocol, job definition keys, audit records. Code never branches on
+  human-readable text; anything a user may see in another language travels as a
+  stable code plus parameters (runner step errors from 4.5, API errors from
+  Block 7) and is phrased by the client. The UI uses a message catalog from its
+  first component (Block 9); users get a locale preference (Block 13);
+  translations and localized CLI text come later (backlog).
