@@ -5,10 +5,11 @@
 
 ## ▶ Start here (next session)
 **Block 4 — Controller ↔ runner link**, in progress on branch
-`feat/controller-runner-link`, draft PR #8 (steps 4.1–4.3 done, CI green). Next:
-**step 4.4** (controller `serve` + token auth, runner `connect`); explain its design
-before coding, using the `feature-development` skill. Then 4.5 and 4.6. Merge with
-`scripts/merge-pr.sh <pr>` when the block is done (see `docs/workflow.md`).
+`feat/controller-runner-link`, draft PR #8 (4.1–4.3, 4.4a, 4.4b done, CI green).
+Next: **step 4.4c** (runner `connect`, design approved; see the 4.4c item below),
+using the `feature-development` skill. Then 4.5 (confirm the structured step-error
+shape first) and 4.6. Merge with `scripts/merge-pr.sh <pr>` when the block is done
+(see `docs/workflow.md`).
 
 ## Done
 - [x] Project memory scaffolded (`CLAUDE.md`, `docs/`) — 2026-10-11
