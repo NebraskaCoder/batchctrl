@@ -15,6 +15,17 @@ workspace = true
 # Logging setup for the binaries (`logging::init`). Off by default so crates
 # that only need the shared types don't compile a log subscriber.
 logging = ["dep:tracing-subscriber"]
+# The controller <-> runner protocol (`protocol` module): generated gRPC code
+# and conversions. Only the controller and runner need it.
+protocol = ["dep:prost", "dep:tonic", "dep:tonic-prost", "dep:tonic-prost-build", "dep:protox"]
 
 [dependencies]
+prost = { workspace = true, optional = true }
+thiserror.workspace = true
+tonic = { workspace = true, optional = true }
+tonic-prost = { workspace = true, optional = true }
 tracing-subscriber = { workspace = true, optional = true }
+
+[build-dependencies]
+protox = { workspace = true, optional = true }
+tonic-prost-build = { workspace = true, optional = true }

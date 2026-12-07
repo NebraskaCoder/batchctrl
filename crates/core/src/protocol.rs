@@ -1,0 +1,23 @@
+//! The controller ↔ runner protocol (feature `protocol`): gRPC messages and
+//! service code generated from `proto/batchctrl/runner/v1/runner.proto`, and
+//! conversions between them and the [`step`](crate::step) types.
+//!
+//! Messages from the other side are untrusted: convert them with the
+//! `into_parts` methods, which validate as they convert (a missing field, an
+//! unknown enum value, or an empty program is a [`ProtocolError`]), and use
+//! the resulting `step` types from then on.
+
+mod convert;
+
+pub use convert::ProtocolError;
+
+/// Version 1 of the protocol, generated at build time (see `build.rs`). The
+/// docs on each item come from the comments in the `.proto` file.
+#[allow(
+    missing_docs,
+    clippy::pedantic,
+    reason = "generated code; documented by the comments in the .proto file"
+)]
+pub mod v1 {
+    tonic::include_proto!("batchctrl.runner.v1");
+}

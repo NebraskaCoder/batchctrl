@@ -138,8 +138,8 @@ step checklist under it (see `feature-development` skill).
      Per-OS tests. *See:* `run -- env` shows only allowlisted variables.
    - [x] 4.2 `tracing` + `tracing-subscriber` (`RUST_LOG` filter) for runner and
      controller lifecycle events (evaluation deferred from Block 3: adopted).
-   - [ ] 4.3 Protocol: `proto/batchctrl/runner/v1/runner.proto` (bidirectional
-     `Connect` stream: runner → `Hello`, `OutputLine`, `StepFinished`; controller
+   - [x] 4.3 Protocol: `proto/batchctrl/runner/v1/runner.proto` (bidirectional
+     `Session` stream: runner → `Hello`, `OutputLine`, `StepFinished`; controller
      → `Welcome`, `DispatchStep`), codegen in `core` (`tonic-prost-build` +
      `protox`, no system `protoc`), conversions to/from the `core` step types.
      Unit tests.
@@ -430,7 +430,7 @@ step checklist under it (see `feature-development` skill).
 - 2026-12-04 — **Deferrals:** anything held off is written into this roadmap under
   the block that picks it up or evaluates it (or the backlog, with a trigger).
 - 2026-12-05 — **Runner protocol: gRPC with `tonic` + `prost`** (0.14), one
-  bidirectional `Connect` stream dialed out by the runner (runners never accept
+  bidirectional `Session` stream dialed out by the runner (runners never accept
   connections). Protobuf compiled by `protox` (pure Rust) so no `protoc` install
   is needed on dev machines or CI. Generated code lives in `core`.
 - 2026-12-05 — **Runner auth (Block 4):** one shared bearer token from an env var

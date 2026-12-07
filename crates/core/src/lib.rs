@@ -15,4 +15,6 @@
 
 #[cfg(feature = "logging")]
 pub mod logging;
+#[cfg(feature = "protocol")]
+pub mod protocol;
 pub mod step;

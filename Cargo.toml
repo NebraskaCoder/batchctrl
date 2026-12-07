@@ -28,6 +28,15 @@ batchctrl-core = { path = "crates/core" }
 clap = { version = "4.6.10", features = ["derive"] }
 # Typed error enums for library code (docs/coding-standards.md §4).
 thiserror = "2.0.21"
+# gRPC for the controller <-> runner protocol (decided 2026-12-05): `tonic`
+# serves and calls the service, `prost` (via `tonic-prost`) encodes messages.
+# `tonic-prost-build` generates Rust from proto/, compiled by `protox` (a
+# protobuf compiler in Rust, so no system `protoc` is needed).
+prost = "0.14.6"
+protox = "0.10.0"
+tonic = "0.14.9"
+tonic-prost = "0.14.9"
+tonic-prost-build = "0.14.9"
 # Structured logging: libraries emit events with `tracing`'s macros; binaries
 # install a `tracing-subscriber` (via batchctrl-core's `logging` feature) that
 # filters them by `RUST_LOG` and prints them to stderr (decided 2026-12-05).

@@ -1,0 +1,123 @@
+// The controller <-> runner protocol, version 1.
+//
+// A runner dials the controller and opens one long-lived, two-way `Session`
+// stream; runners never accept connections. The controller sends steps to run
+// over it, and the runner streams back their output and outcome.
+//
+// Compatibility: within `v1`, only add fields and messages (with new field
+// numbers); never renumber, retype, or reuse a removed number. A breaking
+// change is a new `v2` package beside this one.
+//
+// Security: everything a runner sends is untrusted input to the controller.
+// A `DispatchStep` runs code on the runner, so only an authenticated
+// controller may send one (see `docs/architecture.md`, Runner protocol).
+syntax = "proto3";
+
+package batchctrl.runner.v1;
+
+// The service a controller offers to runners.
+service RunnerService {
+  // Opens the runner's session (named `Session`, not `Connect`, because the
+  // generated client already has a `connect` method). The runner
+  // authenticates with `authorization: Bearer <token>` metadata on the call
+  // and must send `Hello` first; the controller answers with `Welcome`.
+  rpc Session(stream RunnerMessage) returns (stream ControllerMessage);
+}
+
+// A message from a runner to the controller.
+message RunnerMessage {
+  // Which message this is.
+  oneof message {
+    // Introduces the runner; must be the first message on the stream.
+    Hello hello = 1;
+    // One line of a running step's output.
+    OutputLine output_line = 2;
+    // How a dispatched step ended.
+    StepFinished step_finished = 3;
+  }
+}
+
+// A message from the controller to a runner.
+message ControllerMessage {
+  // Which message this is.
+  oneof message {
+    // The controller's answer to `Hello`: the runner is registered.
+    Welcome welcome = 1;
+    // A step for the runner to run.
+    DispatchStep dispatch_step = 2;
+  }
+}
+
+// Introduces a runner to the controller.
+message Hello {
+  // A display name for logs and the UI, chosen by the runner. Not an identity:
+  // the runner's token decides who it is.
+  string runner_name = 1;
+  // The runner's software version, for diagnostics.
+  string runner_version = 2;
+}
+
+// The controller's answer to `Hello`.
+message Welcome {
+  // The controller's software version, for diagnostics.
+  string controller_version = 1;
+}
+
+// Asks a runner to run one attempt of a step.
+message DispatchStep {
+  // The attempt this dispatch runs: an opaque ID chosen by the controller and
+  // repeated on every message about it. Each rerun is a new attempt.
+  string attempt_id = 1;
+  // What to run.
+  StepCommand command = 2;
+}
+
+// The process a step runs: a program and its arguments, never a shell string.
+message StepCommand {
+  // The program to start: a path, or a name looked up on `PATH`.
+  string program = 1;
+  // Arguments passed to the program, in order, exactly as given.
+  repeated string args = 2;
+  // Directory the program starts in; unset keeps the runner's own.
+  optional string working_dir = 3;
+  // Environment variables for the step, on top of the few the runner lets
+  // every step inherit.
+  map<string, string> env = 4;
+}
+
+// Which of a step's output streams a line came from.
+enum OutputStream {
+  // Not set; never valid on the wire.
+  OUTPUT_STREAM_UNSPECIFIED = 0;
+  // Standard output.
+  OUTPUT_STREAM_STDOUT = 1;
+  // Standard error.
+  OUTPUT_STREAM_STDERR = 2;
+}
+
+// One line of a running step's output.
+message OutputLine {
+  // The attempt that produced the line.
+  string attempt_id = 1;
+  // The stream the line came from.
+  OutputStream stream = 2;
+  // The line, without its line ending (at most 64 KiB; longer lines arrive
+  // split).
+  string text = 3;
+}
+
+// How a dispatched step ended.
+message StepFinished {
+  // The attempt that ended.
+  string attempt_id = 1;
+  // The step's outcome.
+  oneof outcome {
+    // The step ran and exited with this code (0 means success).
+    int32 exit_code = 2;
+    // The step was killed by this signal (Unix only).
+    int32 signal = 3;
+    // The runner could not run the step to a known outcome (it could not be
+    // started, its output could not be read, or its exit was not observed).
+    string error = 4;
+  }
+}
