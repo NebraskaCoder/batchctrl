@@ -33,21 +33,25 @@ fn run_prints_both_streams_and_exits_with_the_step_code() {
 
 #[test]
 fn run_starts_in_the_given_directory() {
-    let dir = std::env::temp_dir();
+    // A uniquely named directory: the OS may spell its parents differently
+    // (symlinks on macOS, 8.3 short names like `RUNNER~1` on Windows), but the
+    // printed path ends with this name either way.
+    let name = format!("batchctrl-cwd-{}", std::process::id());
+    let dir = std::env::temp_dir().join(&name);
+    std::fs::create_dir_all(&dir).unwrap();
     let mut args = vec!["run", "--cwd", dir.to_str().unwrap()];
     args.extend(if cfg!(windows) {
         ["cmd", "/C", "cd"]
     } else {
-        ["sh", "-c", "pwd -P"]
+        ["sh", "-c", "pwd"]
     });
     let output = runner(&args).unwrap();
+    std::fs::remove_dir(&dir).unwrap();
     assert!(output.status.success());
-    let printed = String::from_utf8_lossy(&output.stdout);
-    let expected = dir.canonicalize().unwrap();
-    let printed = printed.trim_end().trim_start_matches("out | ");
-    // `canonicalize` adds a `\\?\` prefix on Windows; compare without it.
-    let expected = expected.to_string_lossy();
-    assert_eq!(printed, expected.trim_start_matches(r"\\?\"));
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let printed = stdout.trim_end();
+    assert!(printed.starts_with("out | "), "{printed}");
+    assert!(printed.ends_with(&name), "{printed}");
 }
 
 #[test]
