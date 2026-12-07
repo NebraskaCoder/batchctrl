@@ -133,4 +133,8 @@ fn errors_explain_themselves() {
         ProtocolError::NonUtf8WorkingDir(PathBuf::from("/x")).to_string(),
         "working directory /x is not valid UTF-8"
     );
+    assert_eq!(
+        ProtocolError::InvalidLabel("runner_name").to_string(),
+        "field `runner_name` must be 1 to 64 characters with no control characters"
+    );
 }

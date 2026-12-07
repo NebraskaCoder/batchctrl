@@ -8,6 +8,7 @@
 //! the resulting `step` types from then on.
 
 mod convert;
+pub mod handshake;
 
 pub use convert::ProtocolError;
 

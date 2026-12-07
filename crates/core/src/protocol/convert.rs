@@ -21,6 +21,13 @@ pub enum ProtocolError {
     /// A working directory that cannot be sent: protocol strings are UTF-8.
     #[error("working directory {} is not valid UTF-8", .0.display())]
     NonUtf8WorkingDir(PathBuf),
+    /// A handshake label (such as the runner name) that is empty, too long,
+    /// or contains a control character.
+    #[error(
+        "field `{0}` must be 1 to {max} characters with no control characters",
+        max = super::handshake::MAX_LABEL_CHARS
+    )]
+    InvalidLabel(&'static str),
 }
 
 impl TryFrom<&StepCommand> for v1::StepCommand {

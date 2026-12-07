@@ -37,15 +37,21 @@ protox = "0.10.0"
 tonic = "0.14.9"
 tonic-prost = "0.14.9"
 tonic-prost-build = "0.14.9"
+# Constant-time comparison of secrets (the runner token), so the time a
+# comparison takes reveals nothing about how much of a guess was right.
+subtle = "2.6.1"
 # Structured logging: libraries emit events with `tracing`'s macros; binaries
 # install a `tracing-subscriber` (via batchctrl-core's `logging` feature) that
 # filters them by `RUST_LOG` and prints them to stderr (decided 2026-12-05).
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
-# Async runtime for the runner (and later the controller): spawning step
+# Async runtime for the runner and controller: spawning step
 # processes, reading their output, and channels between tasks. Only the
 # features in use (decided 2026-12-04, see docs/roadmap.md).
-tokio = { version = "1.54.1", features = ["io-util", "macros", "process", "rt-multi-thread", "sync"] }
+tokio = { version = "1.54.1", features = ["io-util", "macros", "process", "rt-multi-thread", "signal", "sync", "time"] }
+# Adapts tokio channels into the `Stream`s tonic sends on a gRPC stream
+# (decided 2026-12-07). Only the wrappers; no optional features.
+tokio-stream = { version = "0.1.19", default-features = false }
 
 # Lints shared by every crate (each crate opts in with `[lints] workspace = true`).
 [workspace.lints.rust]

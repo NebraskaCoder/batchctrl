@@ -150,13 +150,14 @@ step checklist under it (see `feature-development` skill).
      message cap; runner `connect --controller URL` sends `Hello` and stays
      connected. *See:* registration logged in two terminals; a wrong token is
      rejected. Three commits:
-     - [ ] 4.4a `core::secret`: `Secret` (prints `[redacted]`, value only via
+     - [x] 4.4a `core::secret`: `Secret` (prints `[redacted]`, value only via
        `expose()`) and token loading (`--token-file` or `BATCHCTRL_RUNNER_TOKEN`,
        not both; trailing newline trimmed; empty rejected).
-     - [ ] 4.4b Controller library + `serve`: loopback-only IP listen address,
+     - [x] 4.4b Controller library + `serve`: loopback-only IP listen address,
        auth interceptor (`subtle`), `Session` handler (`Hello` first within 10 s;
        `runner_name` 1–64 chars, no control characters; replies `Welcome`; logs
-       register/disconnect), token at least 32 characters.
+       register/disconnect), token at least 32 characters. `Hello`/`Welcome`
+       labels validated in `core::protocol::handshake`; Ctrl-C stops `serve`.
      - [ ] 4.4c Runner `connect --controller URL [--name NAME]`: loopback-only
        URL, `authorization` header marked sensitive, `Hello` → `Welcome`, stays
        connected; a rejected token is a clear error. Tests use the controller
@@ -478,7 +479,8 @@ step checklist under it (see `feature-development` skill).
   `secrecy`); controller default listen `127.0.0.1:7420`; token from
   `--token-file` or `BATCHCTRL_RUNNER_TOKEN` (not both), at least 32 characters;
   the runner also refuses a non-loopback controller URL until TLS; new dependency
-  `tokio-stream` (channel → gRPC response stream); `tokio` feature `time`.
+  `tokio-stream` (channel → gRPC response stream); `tokio` features `time`
+  (the `Hello` timeout) and `signal` (Ctrl-C).
 - 2026-12-07 — **Silent runner listener:** the controller's runner port never
   reveals what it is to an unauthenticated peer: a pre-TLS knock preamble
   (Block 15) gates the connection, and failure closes it silently. The HTTP API
