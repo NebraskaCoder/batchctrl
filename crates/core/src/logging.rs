@@ -31,3 +31,16 @@ pub fn init() -> Result<(), TryInitError> {
         .finish()
         .try_init()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::init;
+
+    /// The only test in this crate that installs a subscriber: the subscriber
+    /// is global to the test process, so a second test would race this one.
+    #[test]
+    fn installs_once_then_reports_an_error() {
+        assert!(init().is_ok());
+        assert!(init().is_err());
+    }
+}
