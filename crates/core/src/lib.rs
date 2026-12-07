@@ -13,4 +13,6 @@
 //! Types arrive with the blocks that need them (see `docs/roadmap.md`). Domain
 //! terms follow `docs/architecture.md`.
 
+#[cfg(feature = "logging")]
+pub mod logging;
 pub mod step;

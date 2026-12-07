@@ -128,7 +128,7 @@ step checklist under it (see `feature-development` skill).
    controller's terminal, from a separate runner process.
 
    **Steps** (approved 2026-12-05; branch `feat/controller-runner-link`, one PR):
-   - [ ] 4.1 Step environment (deferred from Block 3): `ProcessExecutor` starts
+   - [x] 4.1 Step environment (deferred from Block 3): `ProcessExecutor` starts
      every step from a cleared environment plus a fixed per-OS allowlist plus the
      step's declared env; also applies to `run`. Unix (Linux, macOS, BSDs):
      `PATH HOME USER LOGNAME LANG LC_ALL LC_CTYPE TZ TMPDIR`. Windows: `PATH
@@ -136,7 +136,7 @@ step checklist under it (see `feature-development` skill).
      HOMEPATH APPDATA LOCALAPPDATA ProgramData ProgramFiles NUMBER_OF_PROCESSORS
      PROCESSOR_ARCHITECTURE`.
      Per-OS tests. *See:* `run -- env` shows only allowlisted variables.
-   - [ ] 4.2 `tracing` + `tracing-subscriber` (`RUST_LOG` filter) for runner and
+   - [x] 4.2 `tracing` + `tracing-subscriber` (`RUST_LOG` filter) for runner and
      controller lifecycle events (evaluation deferred from Block 3: adopted).
    - [ ] 4.3 Protocol: `proto/batchctrl/runner/v1/runner.proto` (bidirectional
      `Connect` stream: runner → `Hello`, `OutputLine`, `StepFinished`; controller

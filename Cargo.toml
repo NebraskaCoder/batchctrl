@@ -28,6 +28,11 @@ batchctrl-core = { path = "crates/core" }
 clap = { version = "4.6.10", features = ["derive"] }
 # Typed error enums for library code (docs/coding-standards.md §4).
 thiserror = "2.0.21"
+# Structured logging: libraries emit events with `tracing`'s macros; binaries
+# install a `tracing-subscriber` (via batchctrl-core's `logging` feature) that
+# filters them by `RUST_LOG` and prints them to stderr (decided 2026-12-05).
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 # Async runtime for the runner (and later the controller): spawning step
 # processes, reading their output, and channels between tasks. Only the
 # features in use (decided 2026-12-04, see docs/roadmap.md).

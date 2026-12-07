@@ -15,12 +15,14 @@ use clap::Parser;
 #[command(version)]
 struct Args {}
 
-fn main() {
+fn main() -> anyhow::Result<()> {
     let _args = Args::parse();
-    println!(
-        "batchctrl-controller {}: nothing to serve yet",
-        env!("CARGO_PKG_VERSION")
+    batchctrl_core::logging::init()?;
+    tracing::info!(
+        version = env!("CARGO_PKG_VERSION"),
+        "batchctrl-controller: nothing to serve yet"
     );
+    Ok(())
 }
 
 #[cfg(test)]

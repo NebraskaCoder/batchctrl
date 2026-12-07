@@ -42,6 +42,7 @@ const OUTPUT_BUFFER_LINES: usize = 64;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<ExitCode> {
+    batchctrl_core::logging::init()?;
     match Args::parse().command {
         Command::Run { cwd, program, args } => {
             let mut command = StepCommand::new(program, args);

@@ -41,6 +41,8 @@ impl Executor for ProcessExecutor {
         if let Some(dir) = &command.working_dir {
             process.current_dir(dir);
         }
+        // Only the argument count: arguments may carry secrets.
+        tracing::debug!(program = %command.program, args = command.args.len(), "starting step");
         let mut child = process.spawn().map_err(|source| ExecutorError::Spawn {
             program: command.program.clone(),
             source,
@@ -56,7 +58,9 @@ impl Executor for ProcessExecutor {
         let status = status.map_err(ExecutorError::Wait)?;
         stdout?;
         stderr?;
-        outcome(status)
+        let outcome = outcome(status)?;
+        tracing::debug!(%outcome, "step finished");
+        Ok(outcome)
     }
 }
 

@@ -11,4 +11,10 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Logging setup for the binaries (`logging::init`). Off by default so crates
+# that only need the shared types don't compile a log subscriber.
+logging = ["dep:tracing-subscriber"]
+
 [dependencies]
+tracing-subscriber = { workspace = true, optional = true }
