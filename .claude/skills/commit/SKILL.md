@@ -25,6 +25,12 @@ Every commit in batchctrl goes through this procedure. It exists because:
 ### 2. Run the checks
 - If `scripts/check.sh` exists, run it and fix failures before going further.
   A commit should never knowingly break the build.
+- **Coverage: at least 95%, and as high as is practical.** `check.sh` fails
+  below 95% line coverage. Also look at the coverage figure it prints: if the
+  staged change adds code its tests don't reach (error paths included), add
+  tests before committing rather than leaning on the margin. SonarQube Cloud
+  checks the same thing on the PR's new code (gate: 95%); after CI runs, check
+  that figure along with Sonar's issues and hotspots.
 - Docs-only commits can skip the Rust checks, but still run
   `scripts/tests/commit-msg-lint.test.sh` if you touched the linter.
 

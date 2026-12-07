@@ -38,7 +38,12 @@ For each step:
 4. **Document as you go:** `///` docs on every public item, `//!` docs on every module
    and crate (see `docs/coding-standards.md`). Docs explain purpose and behavior, not
    just restate the name.
-5. **Test it:** unit tests for logic, integration tests for behavior across modules.
+5. **Test it:** unit tests for logic, integration tests for behavior across modules,
+   and end-to-end tests of binaries. **Coverage must be at least 95%, and aim as
+   high as is practical:** test error paths and edge cases too, not just the
+   happy path. This applies both to the workspace's line coverage
+   (`scripts/check.sh`) and to SonarQube Cloud's coverage on new code for the PR.
+   If a change lowers coverage, add tests before moving on.
 6. **Run the checks** (`scripts/check.sh` once it exists) until they pass.
 7. **Walk the human through the diff:** a short summary of each file, then pause for
    review. Apply their feedback before moving on.

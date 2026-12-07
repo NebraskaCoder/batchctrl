@@ -144,12 +144,23 @@ step checklist under it (see `feature-development` skill).
      → `Welcome`, `DispatchStep`), codegen in `core` (`tonic-prost-build` +
      `protox`, no system `protoc`), conversions to/from the `core` step types.
      Unit tests.
-   - [ ] 4.4 Controller `serve [--listen ADDR]` (default `127.0.0.1`; refuses a
+   - [ ] 4.4 Controller `serve [--listen ADDR]` (default `127.0.0.1:7420`; refuses a
      non-loopback address while there is no TLS) with a bearer-token check
      (constant-time, token from env var or file, never a CLI argument), 1 MiB
      message cap; runner `connect --controller URL` sends `Hello` and stays
      connected. *See:* registration logged in two terminals; a wrong token is
-     rejected.
+     rejected. Three commits:
+     - [ ] 4.4a `core::secret`: `Secret` (prints `[redacted]`, value only via
+       `expose()`) and token loading (`--token-file` or `BATCHCTRL_RUNNER_TOKEN`,
+       not both; trailing newline trimmed; empty rejected).
+     - [ ] 4.4b Controller library + `serve`: loopback-only IP listen address,
+       auth interceptor (`subtle`), `Session` handler (`Hello` first within 10 s;
+       `runner_name` 1–64 chars, no control characters; replies `Welcome`; logs
+       register/disconnect), token at least 32 characters.
+     - [ ] 4.4c Runner `connect --controller URL [--name NAME]`: loopback-only
+       URL, `authorization` header marked sensitive, `Hello` → `Welcome`, stays
+       connected; a rejected token is a clear error. Tests use the controller
+       library in-process (dev-dependency).
    - [ ] 4.5 Dispatch: `serve --dispatch -- <program> [args…]` (temporary demo
      trigger until the API in Block 7) sends the step to the first runner; the
      runner runs it through its `Executor` and streams lines + outcome back; the
@@ -174,6 +185,12 @@ step checklist under it (see `feature-development` skill).
 7. [ ] **HTTP API + CLI.** Operation catalog exposed as an HTTP API (OpenAPI spec), API
    tokens with scopes, `batchctrl` CLI as a pure API client (`--json`). *See:* start a
    job and tail its logs from the CLI, and via `curl`.
+
+   **Deferred to here** (from Block 4): unauthenticated requests get a uniform,
+   empty `404` on every path; no `Server` header or version anywhere; error
+   bodies give no service hints; rate limiting. The API listens on its own port,
+   separate from the runner listener.
+
 8. [ ] **MCP server.** `/mcp` (streamable HTTP, `rmcp`) with tools generated from the
    operation catalog; `batchctrl mcp` stdio bridge. *See:* Claude Code starts a job
    and reads its logs through MCP.
@@ -209,6 +226,16 @@ step checklist under it (see `feature-development` skill).
     gRPC link, then allow non-loopback listen addresses. Required before any
     multi-host use: the runner token and dispatched commands must not cross a
     network in plaintext.
+
+    **Deferred to here** (from Block 4): the runner listener stays silent until
+    a pre-TLS "knock" preamble authenticates (decision 2026-12-07): the
+    controller accepts TCP, sends nothing, reads a fixed-size preamble within a
+    few seconds, compares it in constant time, and closes without a byte if it is
+    wrong or late (logging the rejection locally); only then does TLS + gRPC
+    start. Because it crosses the network before TLS, the preamble is replay-
+    resistant (timestamp + nonce + HMAC under a key separate from the bearer
+    token; stale timestamps and seen nonces rejected). The runner writes it via a
+    custom connector. HTTP/2 keepalive to detect dead runners lands in 4.5.
 
 16. [ ] **Windows runner.** Windows process executor (Job Objects for cancel, pause
     semantics without suspend), PowerShell/`.exe` steps, Windows Service, MSI/winget
@@ -445,4 +472,15 @@ step checklist under it (see `feature-development` skill).
 - 2026-12-07 — **Coverage: at least 95% line coverage** of the workspace,
   enforced by `scripts/check.sh` (`cargo llvm-cov --fail-under-lines`), so locally
   and in CI. Binaries are tested end to end. `llvm-tools-preview` is a pinned
-  toolchain component. SonarQube's gate (80% on new code) stays as a second check.
+  toolchain component. SonarQube's gate on new code is the second check, raised
+  from 80% to 95% the same day. 95% is the floor; aim as high as is practical.
+- 2026-12-07 — **Block 4.4 details:** our own small `core::secret::Secret` type (not
+  `secrecy`); controller default listen `127.0.0.1:7420`; token from
+  `--token-file` or `BATCHCTRL_RUNNER_TOKEN` (not both), at least 32 characters;
+  the runner also refuses a non-loopback controller URL until TLS; new dependency
+  `tokio-stream` (channel → gRPC response stream); `tokio` feature `time`.
+- 2026-12-07 — **Silent runner listener:** the controller's runner port never
+  reveals what it is to an unauthenticated peer: a pre-TLS knock preamble
+  (Block 15) gates the connection, and failure closes it silently. The HTTP API
+  can't be silent, so it does the next best thing (uniform `404`, no
+  fingerprints; Block 7).

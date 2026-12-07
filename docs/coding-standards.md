@@ -153,6 +153,9 @@ Security is a design requirement for every change (see `CLAUDE.md`).
   The workspace keeps **at least 95% line coverage**: `scripts/check.sh` fails
   below it, locally and in CI. Test binaries end to end (run them from
   integration tests via `CARGO_BIN_EXE_<name>`), not only their library code.
+  SonarQube Cloud's quality gate also requires 95% coverage on each PR's new
+  code. 95% is the floor, not the goal: cover error paths and edge cases and
+  aim as high as is practical.
 
 ## 9. Dependencies
 - Versions are declared once in the root `Cargo.toml` `[workspace.dependencies]`;
