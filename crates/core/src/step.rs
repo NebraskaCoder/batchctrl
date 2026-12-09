@@ -2,7 +2,7 @@
 //! produces, and how it ended.
 //!
 //! These types are shared because the controller and the runner both handle
-//! them: the controller dispatches a [`StepCommand`] (Block 4), and the runner
+//! them: the controller dispatches a [`StepCommand`], and the runner
 //! streams back [`OutputLine`]s and a final [`StepOutcome`].
 
 use std::collections::BTreeMap;

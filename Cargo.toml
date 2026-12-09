@@ -28,7 +28,7 @@ batchctrl-core = { path = "crates/core" }
 clap = { version = "4.6.10", features = ["derive"] }
 # Typed error enums for library code (docs/coding-standards.md §4).
 thiserror = "2.0.21"
-# gRPC for the controller <-> runner protocol (decided 2026-12-05): `tonic`
+# gRPC for the controller <-> runner protocol: `tonic`
 # serves and calls the service, `prost` (via `tonic-prost`) encodes messages.
 # `tonic-prost-build` generates Rust from proto/, compiled by `protox` (a
 # protobuf compiler in Rust, so no system `protoc` is needed).
@@ -42,17 +42,17 @@ tonic-prost-build = "0.14.9"
 subtle = "2.6.1"
 # Structured logging: libraries emit events with `tracing`'s macros; binaries
 # install a `tracing-subscriber` (via batchctrl-core's `logging` feature) that
-# filters them by `RUST_LOG` and prints them to stderr (decided 2026-12-05).
+# filters them by `RUST_LOG` and prints them to stderr.
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 # Async runtime for the runner and controller: spawning step
 # processes, reading their output, and channels between tasks. Only the
-# features in use (decided 2026-12-04, see docs/roadmap.md).
+# features in use.
 tokio = { version = "1.54.1", features = ["io-util", "macros", "process", "rt-multi-thread", "signal", "sync", "time"] }
-# Adapts tokio channels into the `Stream`s tonic sends on a gRPC stream
-# (decided 2026-12-07). Only the wrappers; no optional features.
+# Adapts tokio channels into the `Stream`s tonic sends on a gRPC stream.
+# Only the wrappers; no optional features.
 tokio-stream = { version = "0.1.19", default-features = false }
-# Runner IDs (decided 2026-12-08): UUID v7, random (unguessable) and
+# Runner IDs: UUID v7, random (unguessable) and
 # time-ordered (index-friendly in Postgres). Only the `v7` generator.
 uuid = { version = "1.29.3", features = ["v7"] }
 

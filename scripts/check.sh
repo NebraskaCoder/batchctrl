@@ -24,8 +24,8 @@ cd "$repo_root"
 # shellcheck source=scripts/tool-versions.env
 . scripts/tool-versions.env
 
-# Minimum line coverage of the workspace, in percent (roadmap decision
-# 2026-12-07). Lines that only run on another OS count as uncovered here.
+# Minimum line coverage of the workspace, in percent. Lines that only run
+# on another OS count as uncovered here.
 MIN_LINE_COVERAGE=95
 
 names=()
@@ -91,8 +91,8 @@ require_tool() {
 }
 
 # msrv_check: the workspace `rust-version` (MSRV) must equal the major.minor of
-# the toolchain pinned in rust-toolchain.toml (roadmap decision), so a
-# toolchain bump (e.g. from Dependabot) fails until rust-version follows.
+# the toolchain pinned in rust-toolchain.toml, so a toolchain bump (e.g. from
+# Dependabot) fails until rust-version follows.
 # Patch releases don't change the MSRV, so they are ignored.
 msrv_check() {
   local channel msrv

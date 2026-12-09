@@ -4,8 +4,8 @@
 //! within [`HELLO_TIMEOUT`]. The controller validates it, assigns the runner a
 //! fresh ID (a UUID v7, new on every connection and never reused), answers
 //! `Welcome` with it, and keeps the stream open: it is how steps will be
-//! dispatched (Block 4.5). The ID, not the runner's chosen name, identifies
-//! the runner; names need not be unique.
+//! dispatched. The ID, not the runner's chosen name, identifies the runner;
+//! names need not be unique.
 //! For now nothing else is expected from the runner, so any further message
 //! ends its session, as does the runner going away.
 //!

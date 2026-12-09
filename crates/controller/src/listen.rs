@@ -1,9 +1,8 @@
 //! Where the controller listens for runners.
 //!
-//! Until the runner link has TLS (Block 15 in `docs/roadmap.md`), the runner
-//! token and dispatched commands travel in plaintext, so the controller only
-//! listens on a loopback address: reachable from the same machine, never from
-//! the network.
+//! Until the runner link has TLS, the runner token and dispatched commands
+//! travel in plaintext, so the controller only listens on a loopback address:
+//! reachable from the same machine, never from the network.
 
 use std::net::SocketAddr;
 

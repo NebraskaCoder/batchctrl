@@ -1,8 +1,7 @@
 //! The `batchctrl-runner` binary: parses its command line and calls into the
 //! runner library (`src/lib.rs`), which documents what a runner does.
 //!
-//! For now it runs one step locally (`run`); registering with a controller
-//! arrives in Block 4 (see `docs/roadmap.md`).
+//! For now it runs one step locally (`run`).
 
 use anyhow::Context;
 use batchctrl_core::step::{OutputLine, OutputStream, StepCommand};
