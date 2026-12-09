@@ -29,6 +29,18 @@ fn check_label(field: &'static str, value: String, max: usize) -> Result<String,
     Ok(value)
 }
 
+/// Returns `name` if it is a valid runner name: 1 to [`MAX_NAME_CHARS`]
+/// characters and no control characters. The same rule `Hello` applies, for
+/// a runner checking a name before it uses one.
+///
+/// # Errors
+///
+/// [`ProtocolError::InvalidLabel`] if the name is empty, too long, or
+/// contains a control character.
+pub fn check_runner_name(name: String) -> Result<String, ProtocolError> {
+    check_label("runner_name", name, MAX_NAME_CHARS)
+}
+
 impl v1::Hello {
     /// A `Hello` from a runner named `runner_name` running software version
     /// `runner_version`.
@@ -60,7 +72,7 @@ impl v1::Hello {
     /// `self` with both labels checked.
     fn validated(self) -> Result<Self, ProtocolError> {
         Ok(Self {
-            runner_name: check_label("runner_name", self.runner_name, MAX_NAME_CHARS)?,
+            runner_name: check_runner_name(self.runner_name)?,
             runner_version: check_label("runner_version", self.runner_version, MAX_LABEL_CHARS)?,
         })
     }
@@ -178,6 +190,15 @@ mod tests {
                 "{bad:?}"
             );
         }
+    }
+
+    #[test]
+    fn names_can_be_checked_on_their_own() {
+        assert_eq!(
+            check_runner_name("build-01".to_owned()).unwrap(),
+            "build-01"
+        );
+        assert!(check_runner_name("a\nb".to_owned()).is_err());
     }
 
     #[test]

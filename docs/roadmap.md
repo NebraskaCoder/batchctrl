@@ -5,11 +5,10 @@
 
 ## ▶ Start here (next session)
 **Block 4 — Controller ↔ runner link**, in progress on branch
-`feat/controller-runner-link`, draft PR #8 (4.1–4.3, 4.4a, 4.4b done, CI green).
-Next: **step 4.4c** (runner `connect`, design approved; see the 4.4c item below),
-using the `feature-development` skill. Then 4.5 (confirm the structured step-error
-shape first) and 4.6. Merge with `scripts/merge-pr.sh <pr>` when the block is done
-(see `docs/workflow.md`).
+`feat/controller-runner-link`, draft PR #8 (4.1–4.4 done).
+Next: **step 4.5** (dispatch; confirm the structured step-error shape with the
+maintainer first), using the `feature-development` skill. Then 4.6. Merge with
+`scripts/merge-pr.sh <pr>` when the block is done (see `docs/workflow.md`).
 
 ## Done
 - [x] Project memory scaffolded (`CLAUDE.md`, `docs/`) — 2026-10-11
@@ -145,7 +144,7 @@ step checklist under it (see `feature-development` skill).
      → `Welcome`, `DispatchStep`), codegen in `core` (`tonic-prost-build` +
      `protox`, no system `protoc`), conversions to/from the `core` step types.
      Unit tests.
-   - [ ] 4.4 Controller `serve [--listen ADDR]` (default `127.0.0.1:7420`; refuses a
+   - [x] 4.4 Controller `serve [--listen ADDR]` (default `127.0.0.1:7420`; refuses a
      non-loopback address while there is no TLS) with a bearer-token check
      (constant-time, token from env var or file, never a CLI argument), 1 MiB
      message cap; runner `connect --controller URL` sends `Hello` and stays
@@ -159,11 +158,11 @@ step checklist under it (see `feature-development` skill).
        `runner_name` 1–64 chars, no control characters; replies `Welcome`; logs
        register/disconnect), token at least 32 characters. `Hello`/`Welcome`
        labels validated in `core::protocol::handshake`; Ctrl-C stops `serve`.
-     - [ ] 4.4c Runner identity (decision 2026-12-08), two commits:
-       - [ ] Protocol: `Welcome` carries a controller-assigned `runner_id`
+     - [x] 4.4c Runner identity (decision 2026-12-08), two commits:
+       - [x] Protocol: `Welcome` carries a controller-assigned `runner_id`
          (UUID v7, new per connection); runner names up to 255 characters;
          the controller logs `runner_id` with the name.
-       - [ ] Runner `connect --controller URL [--name NAME] [--token-file PATH]`:
+       - [x] Runner `connect --controller URL [--name NAME] [--token-file PATH]`:
          loopback-only `http://` URL, `authorization` header marked sensitive,
          `Hello` → `Welcome` (logs the assigned ID), stays connected until the
          stream ends (exit 1, "lost connection") or Ctrl-C (exit 0); a rejected

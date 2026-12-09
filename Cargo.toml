@@ -22,6 +22,7 @@ publish = false
 # (docs/coding-standards.md §4); libraries use thiserror.
 anyhow = "1.0.105"
 # Workspace crates, by path (nothing is published).
+batchctrl-controller = { path = "crates/controller" }
 batchctrl-core = { path = "crates/core" }
 # Command-line argument parsing for the binaries; `derive` builds parsers from
 # annotated structs.
@@ -37,6 +38,8 @@ protox = "0.10.0"
 tonic = "0.14.9"
 tonic-prost = "0.14.9"
 tonic-prost-build = "0.14.9"
+# The runner's default name: the machine's hostname.
+gethostname = "1.1.0"
 # Constant-time comparison of secrets (the runner token), so the time a
 # comparison takes reveals nothing about how much of a guess was right.
 subtle = "2.6.1"

@@ -17,8 +17,15 @@ workspace = true
 
 [dependencies]
 anyhow.workspace = true
-batchctrl-core = { workspace = true, features = ["logging"] }
+batchctrl-core = { workspace = true, features = ["logging", "protocol"] }
 clap.workspace = true
+gethostname.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
+tokio-stream.workspace = true
+tonic.workspace = true
 tracing.workspace = true
+
+[dev-dependencies]
+# Tests run a real controller in process to connect to.
+batchctrl-controller.workspace = true

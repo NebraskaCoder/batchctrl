@@ -12,6 +12,11 @@ pub mod handshake;
 
 pub use convert::ProtocolError;
 
+/// The largest message either side accepts or sends, in bytes. The biggest
+/// legitimate message is one output line (at most 64 KiB) or a dispatched
+/// command; anything larger is refused before it is decoded.
+pub const MAX_MESSAGE_BYTES: usize = 1024 * 1024;
+
 /// Version 1 of the protocol, generated at build time (see `build.rs`). The
 /// docs on each item come from the comments in the `.proto` file.
 #[allow(
