@@ -1,7 +1,8 @@
 # CI: runs the same checks contributors run locally.
 #
-# - check:   scripts/check.sh on Linux (format, clippy, tests, docs,
-#            cargo-deny, shellcheck, tooling tests).
+# - check:   scripts/check.sh on Linux (format, clippy, tests with a
+#            line-coverage minimum, docs, cargo-deny, shellcheck, tooling
+#            tests).
 # - tooling: the bash tooling tests on macOS and Windows (Git Bash), so repo
 #            scripts keep working on every supported dev platform.
 # - runner-windows: builds the runner and runs the core and runner tests on
@@ -53,10 +54,10 @@ jobs:
       - name: Read tool versions
         run: grep -E '^[A-Z_]+="[^"]*"$' scripts/tool-versions.env | tr -d '"' >> "$GITHUB_ENV"
 
-      - name: Install cargo-deny and shellcheck
+      - name: Install cargo-deny, cargo-llvm-cov, and shellcheck
         uses: taiki-e/install-action@b5eb9569a29786d1a546d194cfecdb4cb75a3814 # v2.90.14
         with:
-          tool: cargo-deny@${{ env.CARGO_DENY_VERSION }},shellcheck@${{ env.SHELLCHECK_VERSION }}
+          tool: cargo-deny@${{ env.CARGO_DENY_VERSION }},cargo-llvm-cov@${{ env.CARGO_LLVM_COV_VERSION }},shellcheck@${{ env.SHELLCHECK_VERSION }}
           # Never fall back to cargo-binstall (it would receive the job token).
           fallback: none
 
@@ -116,10 +117,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install the pinned Rust toolchain and llvm-tools
-        run: |
-          rustup toolchain install --no-self-update
-          rustup component add llvm-tools-preview
+      # Includes llvm-tools-preview (listed in rust-toolchain.toml).
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install --no-self-update
 
       - name: Cache Rust build outputs
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3

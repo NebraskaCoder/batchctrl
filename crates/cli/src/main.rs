@@ -6,7 +6,7 @@
 //! runners directly. See `docs/architecture.md`.
 //!
 //! For now the binary only parses its command line; commands arrive with the
-//! HTTP API (roadmap Block 7).
+//! HTTP API.
 
 use clap::Parser;
 

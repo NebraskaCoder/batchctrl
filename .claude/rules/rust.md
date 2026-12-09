@@ -17,4 +17,6 @@ paths:
 - Never log or format secrets; wrap them in the `core` secret type.
 - Validate all external input at the boundary; SQL only through parameterized
   `sqlx` queries; spawn processes with argument vectors, never shell strings.
+- No project history in code or config comments: no decision dates, roadmap
+  block numbers, or roadmap pointers; say what's missing and why, not when.
 - Explain non-obvious Rust to the maintainer when presenting changes.

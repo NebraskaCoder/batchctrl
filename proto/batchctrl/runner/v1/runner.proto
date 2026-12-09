@@ -1,0 +1,174 @@
+// The controller <-> runner protocol, version 1.
+//
+// A runner dials the controller and opens one long-lived, two-way `Session`
+// stream; runners never accept connections. The controller sends steps to run
+// over it, and the runner streams back their output and outcome.
+//
+// Compatibility: within `v1`, only add fields and messages (with new field
+// numbers); never renumber, retype, or reuse a removed number. A breaking
+// change is a new `v2` package beside this one.
+//
+// Security: everything a runner sends is untrusted input to the controller.
+// A `DispatchStep` runs code on the runner, so only an authenticated
+// controller may send one (see `docs/architecture.md`, Runner protocol).
+syntax = "proto3";
+
+package batchctrl.runner.v1;
+
+// The service a controller offers to runners.
+service RunnerService {
+  // Opens the runner's session (named `Session`, not `Connect`, because the
+  // generated client already has a `connect` method). The runner
+  // authenticates with `authorization: Bearer <token>` metadata on the call
+  // and must send `Hello` first; the controller answers with `Welcome`.
+  rpc Session(stream RunnerMessage) returns (stream ControllerMessage);
+}
+
+// A message from a runner to the controller.
+message RunnerMessage {
+  // Which message this is.
+  oneof message {
+    // Introduces the runner; must be the first message on the stream.
+    Hello hello = 1;
+    // One line of a running step's output.
+    OutputLine output_line = 2;
+    // How a dispatched step ended.
+    StepFinished step_finished = 3;
+  }
+}
+
+// A message from the controller to a runner.
+message ControllerMessage {
+  // Which message this is.
+  oneof message {
+    // The controller's answer to `Hello`: the runner is registered.
+    Welcome welcome = 1;
+    // A step for the runner to run.
+    DispatchStep dispatch_step = 2;
+    // The controller did not recognize a value the runner sent.
+    UnrecognizedValue unrecognized_value = 3;
+  }
+}
+
+// Introduces a runner to the controller.
+message Hello {
+  // A display name for logs and the UI, chosen by the runner (by default its
+  // hostname). Not an identity and not unique: the controller assigns the
+  // runner's ID in `Welcome`.
+  string runner_name = 1;
+  // The runner's software version, for diagnostics.
+  string runner_version = 2;
+}
+
+// The controller's answer to `Hello`.
+message Welcome {
+  // The controller's software version, for diagnostics.
+  string controller_version = 1;
+  // The runner's identity for this connection: unique, assigned by the
+  // controller, and never reused (a reconnecting runner gets a new one).
+  // Opaque to the runner.
+  string runner_id = 2;
+}
+
+// Asks a runner to run one attempt of a step.
+message DispatchStep {
+  // The attempt this dispatch runs: an opaque ID chosen by the controller and
+  // repeated on every message about it. Each rerun is a new attempt.
+  string attempt_id = 1;
+  // What to run.
+  StepCommand command = 2;
+}
+
+// The process a step runs: a program and its arguments, never a shell string.
+message StepCommand {
+  // The program to start: a path, or a name looked up on `PATH`.
+  string program = 1;
+  // Arguments passed to the program, in order, exactly as given.
+  repeated string args = 2;
+  // Directory the program starts in; unset keeps the runner's own.
+  optional string working_dir = 3;
+  // Environment variables for the step, on top of the few the runner lets
+  // every step inherit.
+  map<string, string> env = 4;
+}
+
+// Which of a step's output streams a line came from.
+enum OutputStream {
+  // Not set; never valid on the wire.
+  OUTPUT_STREAM_UNSPECIFIED = 0;
+  // Standard output.
+  OUTPUT_STREAM_STDOUT = 1;
+  // Standard error.
+  OUTPUT_STREAM_STDERR = 2;
+}
+
+// One line of a running step's output.
+message OutputLine {
+  // The attempt that produced the line.
+  string attempt_id = 1;
+  // The stream the line came from.
+  OutputStream stream = 2;
+  // The line, without its line ending (at most 64 KiB; longer lines arrive
+  // split).
+  string text = 3;
+}
+
+// How a dispatched step ended.
+message StepFinished {
+  // The attempt that ended.
+  string attempt_id = 1;
+  // The step's outcome.
+  oneof outcome {
+    // The step ran and exited with this code (0 means success).
+    int32 exit_code = 2;
+    // The step was killed by this signal (Unix only).
+    int32 signal = 3;
+    // The runner could not run the step to a known outcome.
+    StepError error = 4;
+  }
+}
+
+// Why a runner could not run a step to a known outcome. A step that runs and
+// exits non-zero is not an error: that is `StepFinished.exit_code`.
+message StepError {
+  // What went wrong, as a stable code a client phrases in its own language.
+  StepErrorKind kind = 1;
+  // Diagnostic detail, usually the operating system's error text. Shown as
+  // is, never translated, and never parsed. At most 4 KiB.
+  string detail = 2;
+  // The stream that failed; set only when `kind` is
+  // `STEP_ERROR_KIND_OUTPUT_FAILED`.
+  optional OutputStream stream = 3;
+}
+
+// What kind of failure a `StepError` reports. A controller that does not
+// recognize a value keeps the error (with its detail) as an unknown kind and
+// answers with `UnrecognizedValue`.
+enum StepErrorKind {
+  // Not set; never valid on the wire.
+  STEP_ERROR_KIND_UNSPECIFIED = 0;
+  // The step's program could not be started (not found, not executable, bad
+  // working directory, ...).
+  STEP_ERROR_KIND_START_FAILED = 1;
+  // One of the step's output streams could not be read.
+  STEP_ERROR_KIND_OUTPUT_FAILED = 2;
+  // Waiting for the step's process to exit failed.
+  STEP_ERROR_KIND_WAIT_FAILED = 3;
+  // The process ended with a status that is neither an exit code nor a
+  // signal.
+  STEP_ERROR_KIND_UNKNOWN_EXIT_STATUS = 4;
+}
+
+// Tells the runner that the controller did not recognize a value it sent,
+// usually because the two run different software versions. The controller
+// has already handled the value with a fallback; this is so the runner can
+// warn its operator. Sent only while the connection is open.
+message UnrecognizedValue {
+  // The attempt the value was about; empty if it was not about one.
+  string attempt_id = 1;
+  // Where the value was, such as `StepFinished.error.kind` (1 to 64
+  // characters, no control characters).
+  string field = 2;
+  // The value as it was sent.
+  int32 value = 3;
+}

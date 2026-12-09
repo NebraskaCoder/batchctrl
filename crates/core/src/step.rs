@@ -2,8 +2,13 @@
 //! produces, and how it ended.
 //!
 //! These types are shared because the controller and the runner both handle
-//! them: the controller dispatches a [`StepCommand`] (Block 4), and the runner
-//! streams back [`OutputLine`]s and a final [`StepOutcome`].
+//! them: the controller dispatches a [`StepCommand`], and the runner
+//! streams back [`OutputLine`]s and a final [`StepOutcome`], or a
+//! [`StepError`] if it could not run the step to an outcome.
+
+mod error;
+
+pub use error::{MAX_DETAIL_BYTES, StepError, StepErrorKind};
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -22,8 +27,9 @@ pub struct StepCommand {
     pub args: Vec<String>,
     /// Directory the program starts in; `None` keeps the runner's own.
     pub working_dir: Option<PathBuf>,
-    /// Environment variables set for the step, on top of the environment it
-    /// inherits (a variable here overrides an inherited one of the same name).
+    /// Environment variables set for the step, on top of the few it inherits
+    /// from the runner (a variable here overrides an inherited one of the same
+    /// name). Steps never see the runner's whole environment.
     pub env: BTreeMap<String, String>,
 }
 

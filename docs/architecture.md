@@ -30,20 +30,19 @@ Phase 2 adds `pending → gating → queued | rejected` when a pre-run gate is c
 - Logs and outputs are captured per attempt.
 - Each run snapshots its resolved definition (definition version + params + any
   overrides) at creation; reruns and audits use the snapshot.
-- **Executors** (trait decided 2026-12-04, Block 3): the runner executes steps
-  through an `Executor` trait (`crates/runner/src/executor.rs`). Backends:
-  process, Docker, Kubernetes Jobs (phase 1); cloud batch services and raw cloud
-  compute (phase 3, multi-provider). Cloud executors run inside the user's cloud, so
-  credentials stay there.
-- **Windows runners** (decided 2026-12-04): supported, shipped after Linux packaging.
-  Windows differs where the runner is most sensitive: no POSIX signals (cancel uses
-  Job Objects to stop a whole process tree), no clean process suspend for pause,
-  steps are `.exe`/PowerShell, Windows containers are niche, and packaging is
-  MSI/winget plus a Windows Service. So OS-specific process handling lives behind the
-  `Executor` trait from the start, and CI builds the runner for Windows from its first
-  block so the code stays portable.
+- **Executors:** the runner executes steps through an `Executor` trait
+  (`crates/runner/src/executor.rs`). Backends: process, Docker, Kubernetes Jobs
+  (phase 1); cloud batch services and raw cloud compute (phase 3, multi-provider).
+  Cloud executors run inside the user's cloud, so credentials stay there.
+- **Windows runners:** supported, shipped after Linux packaging. Windows differs
+  where the runner is most sensitive: no POSIX signals (cancel uses Job Objects to
+  stop a whole process tree), no clean process suspend for pause, steps are
+  `.exe`/PowerShell, Windows containers are niche, and packaging is MSI/winget plus
+  a Windows Service. So OS-specific process handling lives behind the `Executor`
+  trait from the start, and CI builds the runner for Windows from its first block so
+  the code stays portable.
 
-### Step execution modes (decided 2026-12-03)
+### Step execution modes
 The runner supports three ways to execute a step; the step contract must work the same
 in all of them.
 - **Process mode:** the runner spawns the step as a local process on its host or inside
@@ -53,15 +52,16 @@ in all of them.
 - **Custom images:** steps may name any user-provided image (container mode), and users
   may build custom runner images on top of the base runner image (process mode).
 
-### Process executor (decided 2026-12-04, Block 3)
+### Process executor
 How process mode runs a step today (`ProcessExecutor`):
 - **Command:** a program plus an argument list (`StepCommand` in `core`), started
   directly, never through a shell; a step that wants a shell names it as the program.
   Optional working directory and extra environment variables.
 - **Input:** no stdin, so a step cannot read the runner's terminal.
-- **Environment:** inherited from the runner plus the step's variables, for now;
-  a cleared environment plus an allowlist arrives with controller credentials
-  (roadmap, Block 4).
+- **Environment:** starts empty, then gets the runner's variables from a fixed
+  per-OS allowlist (`PATH`, home, temp, locale, and on Windows the system
+  variables programs need; `crates/runner/src/executor/step_env.rs`), then the
+  step's own variables. A step cannot read the runner's credentials.
 - **Output:** stdout and stderr are read as lines (no line ending; invalid UTF-8
   replaced; lines over 64 KiB split, so output cannot grow runner memory) and sent
   through a bounded channel as they arrive. Each stream stays in order; ordering
@@ -73,7 +73,7 @@ How process mode runs a step today (`ProcessExecutor`):
   pausing, and process-tree handling (background processes that outlive the step)
   are roadmap Blocks 11 and 16.
 
-## Control surfaces (decided 2026-12-03)
+## Control surfaces
 - **Operation catalog:** the controller defines each capability once (start run, status,
   logs, pause, resume, cancel, rerun, …) with typed input/output and a required scope.
 - **Clients of the catalog:** HTTP API (OpenAPI), `batchctrl` CLI (API client only,

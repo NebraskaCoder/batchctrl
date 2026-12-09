@@ -3,7 +3,9 @@
 //! OS CI covers.
 
 use batchctrl_core::step::{OutputLine, OutputStream, StepCommand, StepOutcome};
+use batchctrl_runner::executor::step_env::is_inherited;
 use batchctrl_runner::executor::{Executor, ExecutorError, ProcessExecutor};
+use std::ffi::OsStr;
 use tokio::sync::mpsc;
 
 /// A command running `script` in the platform's shell.
@@ -118,4 +120,36 @@ async fn finishes_when_the_receiver_is_dropped() {
 async fn reports_a_signal() {
     let (result, _) = run(&shell("kill -9 $$", "")).await;
     assert_eq!(result.unwrap(), StepOutcome::Signaled { signal: 9 });
+}
+
+#[tokio::test]
+async fn step_sees_only_allowlisted_and_declared_variables() {
+    // `env` runs directly on Unix: a shell would add its own `PWD`, `SHLVL`.
+    let mut command = if cfg!(windows) {
+        shell("", "set")
+    } else {
+        StepCommand::new("env", Vec::new())
+    };
+    command
+        .env
+        .insert("BATCHCTRL_GREETING".to_owned(), "hello".to_owned());
+    let (result, lines) = run(&command).await;
+    assert!(result.unwrap().succeeded());
+
+    let names: Vec<&str> = texts(&lines, OutputStream::Stdout)
+        .into_iter()
+        .filter_map(|line| line.split_once('=').map(|(name, _)| name))
+        .collect();
+    assert!(names.contains(&"BATCHCTRL_GREETING"), "{names:?}");
+    // Cargo sets CARGO_* variables for this test process, so a leak would show.
+    // `cmd` adds `PROMPT` itself when it is missing.
+    let unexpected: Vec<&str> = names
+        .into_iter()
+        .filter(|name| {
+            !is_inherited(OsStr::new(name))
+                && *name != "BATCHCTRL_GREETING"
+                && !(cfg!(windows) && name.eq_ignore_ascii_case("PROMPT"))
+        })
+        .collect();
+    assert_eq!(unexpected, Vec::<&str>::new());
 }

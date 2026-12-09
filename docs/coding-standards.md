@@ -37,6 +37,10 @@ Rules:
 - Link related items with intra-doc links (`[`RunState`]`); broken links are errors.
 - Private items: document when the purpose isn't obvious. Inline `//` comments
   explain *why* (intent, trade-offs, gotchas), never *what* the next line does.
+- Comments and docs describe the code as it is. No project history or planning in
+  code, config, or scripts: no decision dates, no roadmap block numbers, no
+  "see `docs/roadmap.md`". Say what is missing and why ("until the runner link has
+  TLS"), not when it is scheduled; the roadmap tracks that.
 
 ```rust
 //! Runner-side execution of a single step attempt.
@@ -150,6 +154,12 @@ Security is a design requirement for every change (see `CLAUDE.md`).
 - Tests are deterministic: no sleeps for timing, no network beyond local test
   services, no reliance on test order.
 - Coverage is measured (`cargo-llvm-cov`, LCOV) and reported to SonarQube Cloud.
+  The workspace keeps **at least 95% line coverage**: `scripts/check.sh` fails
+  below it, locally and in CI. Test binaries end to end (run them from
+  integration tests via `CARGO_BIN_EXE_<name>`), not only their library code.
+  SonarQube Cloud's quality gate also requires 95% coverage on each PR's new
+  code. 95% is the floor, not the goal: cover error paths and edge cases and
+  aim as high as is practical.
 
 ## 9. Dependencies
 - Versions are declared once in the root `Cargo.toml` `[workspace.dependencies]`;
@@ -186,5 +196,5 @@ Security is a design requirement for every change (see `CLAUDE.md`).
 | Shell script correctness | `shellcheck` over every repo bash script (`check.sh`) |
 | Commit format and DCO sign-off | `scripts/commit-msg-lint.sh` (git hook + CI) |
 
-The lint configuration lives in the root `Cargo.toml` (`[workspace.lints]`), set up
-in Block 1. Judgment rules (file size, reuse, explaining *why*) are checked in review.
+The lint configuration lives in the root `Cargo.toml` (`[workspace.lints]`).
+Judgment rules (file size, reuse, explaining *why*) are checked in review.

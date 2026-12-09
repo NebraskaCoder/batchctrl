@@ -4,12 +4,10 @@
 > note decisions, adjust next steps.
 
 ## ▶ Start here (next session)
-**Block 4 — Controller ↔ runner link.** Use the `feature-development` skill: write
-Block 4's step checklist below (including its "Deferred to here" items), get it
-approved, then go one step at a time. Choices to confirm first: the gRPC stack
-(e.g. `tonic`), how a runner authenticates when it registers, and the step
-environment allowlist. Every change goes through a branch and a PR assigned to the
-maintainer; merge with `scripts/merge-pr.sh <pr>` (see `docs/workflow.md`).
+**Block 4 — Controller ↔ runner link**, in progress on branch
+`feat/controller-runner-link`, draft PR #8 (4.1–4.4 done).
+Next: **step 4.5b** (runner receives and runs dispatched steps; 4.5a done), using the `feature-development` skill. Then 4.6. Merge with
+`scripts/merge-pr.sh <pr>` when the block is done (see `docs/workflow.md`).
 
 ## Done
 - [x] Project memory scaffolded (`CLAUDE.md`, `docs/`) — 2026-10-11
@@ -129,13 +127,73 @@ step checklist under it (see `feature-development` skill).
    controller dispatches a step; logs stream back. *See:* logs appear live in the
    controller's terminal, from a separate runner process.
 
-   **Deferred to here** (from Block 3):
-   - [ ] Step environment: Block 3 steps inherit the runner's environment. Once the
-     runner holds controller credentials, start steps from a cleared environment
-     plus an allowlist (`PATH`, `HOME`, `LANG`, temp dirs; `SystemRoot` etc. on
-     Windows) and the step's declared env, so steps can't read runner secrets.
-   - [ ] Evaluate adding `tracing` (structured logs) for runner/controller lifecycle
-     events.
+   **Steps** (approved 2026-12-05; branch `feat/controller-runner-link`, one PR):
+   - [x] 4.1 Step environment (deferred from Block 3): `ProcessExecutor` starts
+     every step from a cleared environment plus a fixed per-OS allowlist plus the
+     step's declared env; also applies to `run`. Unix (Linux, macOS, BSDs):
+     `PATH HOME USER LOGNAME LANG LC_ALL LC_CTYPE TZ TMPDIR`. Windows: `PATH
+     PATHEXT SystemRoot SystemDrive windir COMSPEC TEMP TMP USERPROFILE HOMEDRIVE
+     HOMEPATH APPDATA LOCALAPPDATA ProgramData ProgramFiles NUMBER_OF_PROCESSORS
+     PROCESSOR_ARCHITECTURE`.
+     Per-OS tests. *See:* `run -- env` shows only allowlisted variables.
+   - [x] 4.2 `tracing` + `tracing-subscriber` (`RUST_LOG` filter) for runner and
+     controller lifecycle events (evaluation deferred from Block 3: adopted).
+   - [x] 4.3 Protocol: `proto/batchctrl/runner/v1/runner.proto` (bidirectional
+     `Session` stream: runner → `Hello`, `OutputLine`, `StepFinished`; controller
+     → `Welcome`, `DispatchStep`), codegen in `core` (`tonic-prost-build` +
+     `protox`, no system `protoc`), conversions to/from the `core` step types.
+     Unit tests.
+   - [x] 4.4 Controller `serve [--listen ADDR]` (default `127.0.0.1:7420`; refuses a
+     non-loopback address while there is no TLS) with a bearer-token check
+     (constant-time, token from env var or file, never a CLI argument), 1 MiB
+     message cap; runner `connect --controller URL` sends `Hello` and stays
+     connected. *See:* registration logged in two terminals; a wrong token is
+     rejected. Three commits:
+     - [x] 4.4a `core::secret`: `Secret` (prints `[redacted]`, value only via
+       `expose()`) and token loading (`--token-file` or `BATCHCTRL_RUNNER_TOKEN`,
+       not both; trailing newline trimmed; empty rejected).
+     - [x] 4.4b Controller library + `serve`: loopback-only IP listen address,
+       auth interceptor (`subtle`), `Session` handler (`Hello` first within 10 s;
+       `runner_name` 1–64 chars, no control characters; replies `Welcome`; logs
+       register/disconnect), token at least 32 characters. `Hello`/`Welcome`
+       labels validated in `core::protocol::handshake`; Ctrl-C stops `serve`.
+     - [x] 4.4c Runner identity (decision 2026-12-08), two commits:
+       - [x] Protocol: `Welcome` carries a controller-assigned `runner_id`
+         (UUID v7, new per connection); runner names up to 255 characters;
+         the controller logs `runner_id` with the name.
+       - [x] Runner `connect --controller URL [--name NAME] [--token-file PATH]`:
+         loopback-only `http://` URL, `authorization` header marked sensitive,
+         `Hello` → `Welcome` (logs the assigned ID), stays connected until the
+         stream ends (exit 1, "lost connection") or Ctrl-C (exit 0); a rejected
+         token is a clear error. Name defaults to the hostname. Tests use the
+         controller library in-process (dev-dependency).
+   - [ ] 4.5 Dispatch: `serve --dispatch -- <program> [args…]` (temporary demo
+     trigger until the API in Block 7) sends the step to the first runner; the
+     runner runs it through its `Executor` and streams lines + outcome back; the
+     controller prints them with control characters escaped (runner output is
+     untrusted). On disconnect the runner kills its step and exits. Integration
+     test with both sides in one process. *See:* the Block 4 demo.
+     Localization (decision 2026-12-07): `StepFinished`'s free-text `error`
+     becomes structured (shape: decision 2026-12-09). Three commits:
+     - [x] 4.5a Protocol + core types: `StepError { kind, detail, stream }`
+       replaces `string error = 4` in place; `StepErrorKind` (start failed,
+       output failed, wait failed, unknown exit status; `core` adds `Other`);
+       controller → runner `UnrecognizedValue { attempt_id, field, value }`.
+       Conversions; the runner maps `ExecutorError` → `StepError` (detail
+       capped at 4 KiB). Unit tests.
+     - [ ] 4.5b Runner: receive loop replaces `Session::closed()`; on
+       `DispatchStep` run via the `Executor`, stream `OutputLine`s then
+       `StepFinished`; on `UnrecognizedValue` log a warning. One step at a
+       time (a second `DispatchStep` while busy: log an error, disconnect). On
+       a lost connection kill the step and exit 1. HTTP/2 keepalive both sides.
+     - [ ] 4.5c Controller: `serve --dispatch -- <program> [args…]` dispatches
+       to the first runner that registers; prints lines and outcome with
+       control characters escaped; keeps serving. Unknown or unspecified error
+       kind → `Other`, sends `UnrecognizedValue` (best effort), logs a warning
+       with both versions. Integration test with both sides in one process.
+   - [ ] 4.6 Docs: `architecture.md` "Runner protocol", roadmap → Done, "Start
+     here" → Block 5, demo.
+
 5. [ ] **Job definitions.** Load a YAML job of 2+ steps in different languages and run it
    end to end. Definitions load through a definition-source trait (file backend only
    for now). *See:* steps run in order, each log-streamed.
@@ -144,14 +202,36 @@ step checklist under it (see `feature-development` skill).
    resolved definition (version + params + overrides). Organization scope on every
    row and team ownership of definitions (single default org/team for now). *See:* kill the controller mid-run, restart,
    state is intact.
+
+   **Deferred to here** (from Block 4): runner reconnect with backoff after a
+   lost connection (Block 4's runner kills its step and exits).
+
 7. [ ] **HTTP API + CLI.** Operation catalog exposed as an HTTP API (OpenAPI spec), API
    tokens with scopes, `batchctrl` CLI as a pure API client (`--json`). *See:* start a
    job and tail its logs from the CLI, and via `curl`.
+
+   **Deferred to here** (from Block 4): unauthenticated requests get a uniform,
+   empty `404` on every path; no `Server` header or version anywhere; error
+   bodies give no service hints; rate limiting. The API listens on its own port,
+   separate from the runner listener.
+
+   **Localization** (decision 2026-12-07): every API error carries a stable
+   machine `code` (e.g. `run.not_found`), its parameters, and a default English
+   `message`, so clients can show it in any language without parsing English.
+   Timestamps go out as ISO-8601 UTC and numbers as plain values; clients
+   format them. The CLI shows errors from the code and parameters.
+
 8. [ ] **MCP server.** `/mcp` (streamable HTTP, `rmcp`) with tools generated from the
    operation catalog; `batchctrl mcp` stdio bridge. *See:* Claude Code starts a job
    and reads its logs through MCP.
 9. [ ] **Live view.** Realtime stream (`LISTEN/NOTIFY` → SSE/WebSocket); minimal React
    page. *See:* a run updating in the browser.
+
+   **Localization** (decision 2026-12-07): an i18n framework from the first
+   component: every UI string goes through a message catalog (English only at
+   first), dates and numbers through `Intl`. Choose the library when the block
+   starts.
+
 10. [ ] **Outbound webhooks.** Subscriptions to controller events; signed (HMAC +
    timestamp), retried with backoff, delivered from a durable outbox, delivery log
    visible via API/CLI/MCP. *See:* a run's events arrive at a local test receiver.
@@ -169,10 +249,45 @@ step checklist under it (see `feature-development` skill).
     team-owned job definitions and (later) agent configs, permissions/scopes granted
     per team; tokens belong to a user or a team service account. *See:* two teams in
     one org, each seeing and controlling only its own jobs.
+
+    **Deferred to here** (from Block 4): per-runner registration tokens stored in
+    the database (scoped, revocable) instead of Block 4's one shared token.
+    Persistent runners (decision 2026-12-08): a runner registers once and keeps
+    its `runner_id` across reconnects, bound to its own credential; a runner
+    may instead register as one-time (retired on disconnect, e.g. one job per
+    container), which is Block 4's behavior for every runner.
+    - [ ] **Open question:** per-runner credential as a keypair or a plain
+      token? Recommended: keypair via mTLS. A one-time registration token
+      bootstraps it; the runner generates an Ed25519 key locally and sends
+      only a certificate request; the controller (as a small CA) signs a
+      short-lived client certificate, renewed automatically. The private key
+      never leaves the runner and the database holds no usable secret. Needs
+      TLS first, so this would move TLS (Block 15) before this block. Decide
+      when the block starts.
+
+    **Localization** (decision 2026-12-07): a locale preference per user,
+    falling back to the browser's `Accept-Language`.
+
 14. [ ] **Executor abstraction + containers.** Runner `Executor` trait (process
     executor exists since Block 3); per-step containers via Docker, then Kubernetes Jobs; custom step images.
 15. [ ] **Runner packaging.** RPM/DEB (`cargo-deb`, `cargo-generate-rpm`, systemd unit),
     static musl container image.
+
+    **Deferred to here** (from Block 4): TLS (rustls) on the controller ↔ runner
+    gRPC link, then allow non-loopback listen addresses. Required before any
+    multi-host use: the runner token and dispatched commands must not cross a
+    network in plaintext.
+
+    **Deferred to here** (from Block 4): the runner listener stays silent until
+    a pre-TLS "knock" preamble authenticates (decision 2026-12-07): the
+    controller accepts TCP, sends nothing, reads a fixed-size preamble within a
+    few seconds, compares it in constant time, and closes without a byte if it is
+    wrong or late (logging the rejection locally); only then does TLS + gRPC
+    start. Because it crosses the network before TLS, the preamble is replay-
+    resistant (timestamp + nonce + HMAC under a key separate from the bearer
+    token; stale timestamps and seen nonces rejected). The runner writes it via a
+    custom connector. HTTP/2 keepalive to detect dead runners lands in 4.5.
+
 16. [ ] **Windows runner.** Windows process executor (Job Objects for cancel, pause
     semantics without suspend), PowerShell/`.exe` steps, Windows Service, MSI/winget
     packaging. *See:* a job running steps on a Windows runner, cancelled cleanly.
@@ -216,6 +331,10 @@ step checklist under it (see `feature-development` skill).
 - [ ] Helm chart; package repos (COPR, PPA/packagecloud); later distro submission
 - [ ] Evaluate `actionlint` for the GitHub workflows (deferred in Block 2). Trigger:
   when there are more workflows than `ci.yml` and `commits.yml`.
+- [ ] **Localization** (decision 2026-12-07): translations of the UI and the
+  API's default messages, localized CLI messages and `--help` (evaluate Fluent),
+  locale negotiation, translator workflow and contributor docs. Trigger: the UI
+  is stable, or a contributor offers a translation.
 - [ ] Fork PRs get no SonarQube analysis (no OIDC token), so they can't pass the
   required gate (Block 2). Trigger: before the first outside contribution.
 
@@ -393,3 +512,62 @@ step checklist under it (see `feature-development` skill).
   by the user); cleared + allowlist once the runner holds credentials (Block 4).
 - 2026-12-04 — **Deferrals:** anything held off is written into this roadmap under
   the block that picks it up or evaluates it (or the backlog, with a trigger).
+- 2026-12-05 — **Runner protocol: gRPC with `tonic` + `prost`** (0.14), one
+  bidirectional `Session` stream dialed out by the runner (runners never accept
+  connections). Protobuf compiled by `protox` (pure Rust) so no `protoc` install
+  is needed on dev machines or CI. Generated code lives in `core`.
+- 2026-12-05 — **Runner auth (Block 4):** one shared bearer token from an env var
+  or file (never a CLI argument), compared in constant time (`subtle`); controller
+  listens on loopback only until TLS (Block 15); per-runner DB tokens in Block 13.
+- 2026-12-05 — **Step environment:** cleared + fixed per-OS allowlist + the step's
+  env, for dispatched steps and local `run` alike; configurable with job
+  definitions (Block 5).
+- 2026-12-05 — **Logging: `tracing` + `tracing-subscriber`** for lifecycle events
+  (`RUST_LOG`); step output stays plain printed lines.
+- 2026-12-07 — **Coverage: at least 95% line coverage** of the workspace,
+  enforced by `scripts/check.sh` (`cargo llvm-cov --fail-under-lines`), so locally
+  and in CI. Binaries are tested end to end. `llvm-tools-preview` is a pinned
+  toolchain component. SonarQube's gate on new code is the second check, raised
+  from 80% to 95% the same day. 95% is the floor; aim as high as is practical.
+- 2026-12-07 — **Block 4.4 details:** our own small `core::secret::Secret` type (not
+  `secrecy`); controller default listen `127.0.0.1:7420`; token from
+  `--token-file` or `BATCHCTRL_RUNNER_TOKEN` (not both), at least 32 characters;
+  the runner also refuses a non-loopback controller URL until TLS; new dependency
+  `tokio-stream` (channel → gRPC response stream); `tokio` features `time`
+  (the `Hello` timeout) and `signal` (Ctrl-C).
+- 2026-12-07 — **Silent runner listener:** the controller's runner port never
+  reveals what it is to an unauthenticated peer: a pre-TLS knock preamble
+  (Block 15) gates the connection, and failure closes it silently. The HTTP API
+  can't be silent, so it does the next best thing (uniform `404`, no
+  fingerprints; Block 7).
+- 2026-12-07 — **Localization:** designed for early, translated late. Operator-
+  and machine-facing text stays English and is never localized: logs, the runner
+  protocol, job definition keys, audit records. Code never branches on
+  human-readable text; anything a user may see in another language travels as a
+  stable code plus parameters (runner step errors from 4.5, API errors from
+  Block 7) and is phrased by the client. The UI uses a message catalog from its
+  first component (Block 9); users get a locale preference (Block 13);
+  translations and localized CLI text come later (backlog).
+- 2026-12-08 — **Runner identity:** the controller assigns every runner
+  connection a fresh, unique `runner_id` (UUID v7: random, so unguessable, and
+  time-ordered, which suits Postgres indexes), sent in `Welcome`. The ID is
+  the identity; the runner's name is a display label that need not be unique,
+  up to 255 characters (fits any fully qualified hostname), no control
+  characters, defaulting to the machine's hostname (fallback `runner` if the
+  hostname isn't a valid label). Every connection is one-time for now: on
+  disconnect its ID is retired (kept for audit from Block 6, never reused).
+  The controller never accepts an ID back from a runner, because with one
+  shared token any runner could claim another's identity; persistent runners
+  wait for per-runner credentials (Block 13). New dependencies: `uuid` (`v7`)
+  in the controller, `gethostname` in the runner.
+- 2026-12-09 — **Structured step errors:** `StepFinished` reports a runner-side
+  failure as `StepError { kind, detail, stream }`: `kind` is a stable enum the
+  UI phrases in any language (start failed, output failed, wait failed, unknown
+  exit status); `detail` is the OS's text, shown as is, untrusted, capped at
+  4 KiB; `stream` is set only for output failures. Replaces `string error = 4`
+  in place (v1 was unreleased). A kind the controller doesn't recognize (or
+  `UNSPECIFIED`) is kept as `Other` with its detail, never dropped; the
+  controller logs a warning with both versions and, if the connection is still
+  open, sends the runner `UnrecognizedValue { attempt_id, field, value }` so it
+  can warn that its version and the controller's likely differ. The notice is
+  generic, for reuse as other enums grow.
