@@ -91,31 +91,6 @@ fn unspecified_or_unknown_stream_is_rejected() {
 }
 
 #[test]
-fn step_finished_round_trips_every_outcome() {
-    let results = [
-        Ok(StepOutcome::Exited { code: 3 }),
-        Ok(StepOutcome::Signaled { signal: 9 }),
-        Err("could not start `x`".to_owned()),
-    ];
-    for result in results {
-        let message = v1::StepFinished::new("a".to_owned(), result.clone());
-        assert_eq!(message.into_parts().unwrap(), ("a".to_owned(), result));
-    }
-}
-
-#[test]
-fn step_finished_without_outcome_is_rejected() {
-    let message = v1::StepFinished {
-        attempt_id: "a".to_owned(),
-        outcome: None,
-    };
-    assert_eq!(
-        message.into_parts(),
-        Err(ProtocolError::MissingField("outcome"))
-    );
-}
-
-#[test]
 fn errors_explain_themselves() {
     assert_eq!(
         ProtocolError::MissingField("command").to_string(),

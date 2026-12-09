@@ -6,8 +6,7 @@
 ## ▶ Start here (next session)
 **Block 4 — Controller ↔ runner link**, in progress on branch
 `feat/controller-runner-link`, draft PR #8 (4.1–4.4 done).
-Next: **step 4.5** (dispatch; confirm the structured step-error shape with the
-maintainer first), using the `feature-development` skill. Then 4.6. Merge with
+Next: **step 4.5b** (runner receives and runs dispatched steps; 4.5a done), using the `feature-development` skill. Then 4.6. Merge with
 `scripts/merge-pr.sh <pr>` when the block is done (see `docs/workflow.md`).
 
 ## Done
@@ -175,10 +174,23 @@ step checklist under it (see `feature-development` skill).
      untrusted). On disconnect the runner kills its step and exits. Integration
      test with both sides in one process. *See:* the Block 4 demo.
      Localization (decision 2026-12-07): `StepFinished`'s free-text `error`
-     becomes structured: a kind enum (could not start, output failed, wait
-     failed, ...) plus diagnostic detail (the OS's text, shown as is), so the UI
-     can phrase it in any language. A protocol change; confirm the shape with the
-     maintainer when 4.5 starts.
+     becomes structured (shape: decision 2026-12-09). Three commits:
+     - [x] 4.5a Protocol + core types: `StepError { kind, detail, stream }`
+       replaces `string error = 4` in place; `StepErrorKind` (start failed,
+       output failed, wait failed, unknown exit status; `core` adds `Other`);
+       controller → runner `UnrecognizedValue { attempt_id, field, value }`.
+       Conversions; the runner maps `ExecutorError` → `StepError` (detail
+       capped at 4 KiB). Unit tests.
+     - [ ] 4.5b Runner: receive loop replaces `Session::closed()`; on
+       `DispatchStep` run via the `Executor`, stream `OutputLine`s then
+       `StepFinished`; on `UnrecognizedValue` log a warning. One step at a
+       time (a second `DispatchStep` while busy: log an error, disconnect). On
+       a lost connection kill the step and exit 1. HTTP/2 keepalive both sides.
+     - [ ] 4.5c Controller: `serve --dispatch -- <program> [args…]` dispatches
+       to the first runner that registers; prints lines and outcome with
+       control characters escaped; keeps serving. Unknown or unspecified error
+       kind → `Other`, sends `UnrecognizedValue` (best effort), logs a warning
+       with both versions. Integration test with both sides in one process.
    - [ ] 4.6 Docs: `architecture.md` "Runner protocol", roadmap → Done, "Start
      here" → Block 5, demo.
 
@@ -548,3 +560,14 @@ step checklist under it (see `feature-development` skill).
   shared token any runner could claim another's identity; persistent runners
   wait for per-runner credentials (Block 13). New dependencies: `uuid` (`v7`)
   in the controller, `gethostname` in the runner.
+- 2026-12-09 — **Structured step errors:** `StepFinished` reports a runner-side
+  failure as `StepError { kind, detail, stream }`: `kind` is a stable enum the
+  UI phrases in any language (start failed, output failed, wait failed, unknown
+  exit status); `detail` is the OS's text, shown as is, untrusted, capped at
+  4 KiB; `stream` is set only for output failures. Replaces `string error = 4`
+  in place (v1 was unreleased). A kind the controller doesn't recognize (or
+  `UNSPECIFIED`) is kept as `Other` with its detail, never dropped; the
+  controller logs a warning with both versions and, if the connection is still
+  open, sends the runner `UnrecognizedValue { attempt_id, field, value }` so it
+  can warn that its version and the controller's likely differ. The notice is
+  generic, for reuse as other enums grow.

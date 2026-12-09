@@ -4,13 +4,19 @@
 //!
 //! Messages from the other side are untrusted: convert them with the
 //! `into_parts` methods, which validate as they convert (a missing field, an
-//! unknown enum value, or an empty program is a [`ProtocolError`]), and use
-//! the resulting `step` types from then on.
+//! unknown output stream, or an empty program is a [`ProtocolError`]), and use
+//! the resulting `step` types from then on. The exception is a step error's
+//! kind: an unknown one is kept as
+//! [`StepErrorKind::Other`](crate::step::StepErrorKind::Other) so the error is
+//! not lost, and the controller answers with `UnrecognizedValue`.
 
 mod convert;
 pub mod handshake;
+mod step_finished;
+mod unrecognized;
 
 pub use convert::ProtocolError;
+pub use step_finished::STEP_ERROR_KIND_FIELD;
 
 /// The largest message either side accepts or sends, in bytes. The biggest
 /// legitimate message is one output line (at most 64 KiB) or a dispatched

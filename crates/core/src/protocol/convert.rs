@@ -2,8 +2,7 @@
 //! [`step`](crate::step) types, validating messages from the other side.
 
 use super::v1;
-use super::v1::step_finished::Outcome;
-use crate::step::{OutputLine, OutputStream, StepCommand, StepOutcome};
+use crate::step::{OutputLine, OutputStream, StepCommand};
 use std::path::PathBuf;
 
 /// Why a protocol message could not be converted.
@@ -80,7 +79,7 @@ impl From<OutputStream> for v1::OutputStream {
 
 /// Reads an output stream from its wire value. `UNSPECIFIED` is rejected, so a
 /// message that forgot the field fails instead of passing as stdout.
-fn stream_from_wire(value: i32) -> Result<OutputStream, ProtocolError> {
+pub(super) fn stream_from_wire(value: i32) -> Result<OutputStream, ProtocolError> {
     match v1::OutputStream::try_from(value) {
         Ok(v1::OutputStream::Stdout) => Ok(OutputStream::Stdout),
         Ok(v1::OutputStream::Stderr) => Ok(OutputStream::Stderr),
@@ -141,37 +140,6 @@ impl v1::OutputLine {
                 text: self.text,
             },
         ))
-    }
-}
-
-impl v1::StepFinished {
-    /// A message reporting how attempt `attempt_id` ended: its outcome, or the
-    /// runner's error text if it could not run the step to an outcome.
-    #[must_use]
-    pub fn new(attempt_id: String, result: Result<StepOutcome, String>) -> Self {
-        let outcome = match result {
-            Ok(StepOutcome::Exited { code }) => Outcome::ExitCode(code),
-            Ok(StepOutcome::Signaled { signal }) => Outcome::Signal(signal),
-            Err(error) => Outcome::Error(error),
-        };
-        Self {
-            attempt_id,
-            outcome: Some(outcome),
-        }
-    }
-
-    /// The attempt ID and how it ended (`Err` holds the runner's error text).
-    ///
-    /// # Errors
-    ///
-    /// [`ProtocolError::MissingField`] if the outcome is not set.
-    pub fn into_parts(self) -> Result<(String, Result<StepOutcome, String>), ProtocolError> {
-        let result = match self.outcome.ok_or(ProtocolError::MissingField("outcome"))? {
-            Outcome::ExitCode(code) => Ok(StepOutcome::Exited { code }),
-            Outcome::Signal(signal) => Ok(StepOutcome::Signaled { signal }),
-            Outcome::Error(error) => Err(error),
-        };
-        Ok((self.attempt_id, result))
     }
 }
 

@@ -21,7 +21,11 @@ pub const MAX_LABEL_CHARS: usize = 64;
 
 /// Returns `value` if it is a valid label for `field`: 1 to `max` characters
 /// and no control characters.
-fn check_label(field: &'static str, value: String, max: usize) -> Result<String, ProtocolError> {
+pub(super) fn check_label(
+    field: &'static str,
+    value: String,
+    max: usize,
+) -> Result<String, ProtocolError> {
     let length = value.chars().count();
     if length == 0 || length > max || value.chars().any(char::is_control) {
         return Err(ProtocolError::InvalidLabel { field, max });

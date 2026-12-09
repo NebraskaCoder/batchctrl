@@ -3,7 +3,12 @@
 //!
 //! These types are shared because the controller and the runner both handle
 //! them: the controller dispatches a [`StepCommand`], and the runner
-//! streams back [`OutputLine`]s and a final [`StepOutcome`].
+//! streams back [`OutputLine`]s and a final [`StepOutcome`], or a
+//! [`StepError`] if it could not run the step to an outcome.
+
+mod error;
+
+pub use error::{MAX_DETAIL_BYTES, StepError, StepErrorKind};
 
 use std::collections::BTreeMap;
 use std::fmt;
