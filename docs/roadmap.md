@@ -159,10 +159,16 @@ step checklist under it (see `feature-development` skill).
        `runner_name` 1–64 chars, no control characters; replies `Welcome`; logs
        register/disconnect), token at least 32 characters. `Hello`/`Welcome`
        labels validated in `core::protocol::handshake`; Ctrl-C stops `serve`.
-     - [ ] 4.4c Runner `connect --controller URL [--name NAME]`: loopback-only
-       URL, `authorization` header marked sensitive, `Hello` → `Welcome`, stays
-       connected; a rejected token is a clear error. Tests use the controller
-       library in-process (dev-dependency).
+     - [ ] 4.4c Runner identity (decision 2026-12-08), two commits:
+       - [ ] Protocol: `Welcome` carries a controller-assigned `runner_id`
+         (UUID v7, new per connection); runner names up to 255 characters;
+         the controller logs `runner_id` with the name.
+       - [ ] Runner `connect --controller URL [--name NAME] [--token-file PATH]`:
+         loopback-only `http://` URL, `authorization` header marked sensitive,
+         `Hello` → `Welcome` (logs the assigned ID), stays connected until the
+         stream ends (exit 1, "lost connection") or Ctrl-C (exit 0); a rejected
+         token is a clear error. Name defaults to the hostname. Tests use the
+         controller library in-process (dev-dependency).
    - [ ] 4.5 Dispatch: `serve --dispatch -- <program> [args…]` (temporary demo
      trigger until the API in Block 7) sends the step to the first runner; the
      runner runs it through its `Executor` and streams lines + outcome back; the
@@ -235,6 +241,18 @@ step checklist under it (see `feature-development` skill).
 
     **Deferred to here** (from Block 4): per-runner registration tokens stored in
     the database (scoped, revocable) instead of Block 4's one shared token.
+    Persistent runners (decision 2026-12-08): a runner registers once and keeps
+    its `runner_id` across reconnects, bound to its own credential; a runner
+    may instead register as one-time (retired on disconnect, e.g. one job per
+    container), which is Block 4's behavior for every runner.
+    - [ ] **Open question:** per-runner credential as a keypair or a plain
+      token? Recommended: keypair via mTLS. A one-time registration token
+      bootstraps it; the runner generates an Ed25519 key locally and sends
+      only a certificate request; the controller (as a small CA) signs a
+      short-lived client certificate, renewed automatically. The private key
+      never leaves the runner and the database holds no usable secret. Needs
+      TLS first, so this would move TLS (Block 15) before this block. Decide
+      when the block starts.
 
     **Localization** (decision 2026-12-07): a locale preference per user,
     falling back to the browser's `Accept-Language`.
@@ -519,3 +537,15 @@ step checklist under it (see `feature-development` skill).
   Block 7) and is phrased by the client. The UI uses a message catalog from its
   first component (Block 9); users get a locale preference (Block 13);
   translations and localized CLI text come later (backlog).
+- 2026-12-08 — **Runner identity:** the controller assigns every runner
+  connection a fresh, unique `runner_id` (UUID v7: random, so unguessable, and
+  time-ordered, which suits Postgres indexes), sent in `Welcome`. The ID is
+  the identity; the runner's name is a display label that need not be unique,
+  up to 255 characters (fits any fully qualified hostname), no control
+  characters, defaulting to the machine's hostname (fallback `runner` if the
+  hostname isn't a valid label). Every connection is one-time for now: on
+  disconnect its ID is retired (kept for audit from Block 6, never reused).
+  The controller never accepts an ID back from a runner, because with one
+  shared token any runner could claim another's identity; persistent runners
+  wait for per-runner credentials (Block 13). New dependencies: `uuid` (`v7`)
+  in the controller, `gethostname` in the runner.

@@ -52,6 +52,9 @@ tokio = { version = "1.54.1", features = ["io-util", "macros", "process", "rt-mu
 # Adapts tokio channels into the `Stream`s tonic sends on a gRPC stream
 # (decided 2026-12-07). Only the wrappers; no optional features.
 tokio-stream = { version = "0.1.19", default-features = false }
+# Runner IDs (decided 2026-12-08): UUID v7, random (unguessable) and
+# time-ordered (index-friendly in Postgres). Only the `v7` generator.
+uuid = { version = "1.29.3", features = ["v7"] }
 
 # Lints shared by every crate (each crate opts in with `[lints] workspace = true`).
 [workspace.lints.rust]

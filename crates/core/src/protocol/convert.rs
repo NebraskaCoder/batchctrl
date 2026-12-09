@@ -23,11 +23,13 @@ pub enum ProtocolError {
     NonUtf8WorkingDir(PathBuf),
     /// A handshake label (such as the runner name) that is empty, too long,
     /// or contains a control character.
-    #[error(
-        "field `{0}` must be 1 to {max} characters with no control characters",
-        max = super::handshake::MAX_LABEL_CHARS
-    )]
-    InvalidLabel(&'static str),
+    #[error("field `{field}` must be 1 to {max} characters with no control characters")]
+    InvalidLabel {
+        /// The field that holds the label.
+        field: &'static str,
+        /// The most characters the field may have.
+        max: usize,
+    },
 }
 
 impl TryFrom<&StepCommand> for v1::StepCommand {

@@ -134,7 +134,11 @@ fn errors_explain_themselves() {
         "working directory /x is not valid UTF-8"
     );
     assert_eq!(
-        ProtocolError::InvalidLabel("runner_name").to_string(),
-        "field `runner_name` must be 1 to 64 characters with no control characters"
+        ProtocolError::InvalidLabel {
+            field: "runner_name",
+            max: 255
+        }
+        .to_string(),
+        "field `runner_name` must be 1 to 255 characters with no control characters"
     );
 }

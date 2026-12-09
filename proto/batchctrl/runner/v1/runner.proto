@@ -50,8 +50,9 @@ message ControllerMessage {
 
 // Introduces a runner to the controller.
 message Hello {
-  // A display name for logs and the UI, chosen by the runner. Not an identity:
-  // the runner's token decides who it is.
+  // A display name for logs and the UI, chosen by the runner (by default its
+  // hostname). Not an identity and not unique: the controller assigns the
+  // runner's ID in `Welcome`.
   string runner_name = 1;
   // The runner's software version, for diagnostics.
   string runner_version = 2;
@@ -61,6 +62,10 @@ message Hello {
 message Welcome {
   // The controller's software version, for diagnostics.
   string controller_version = 1;
+  // The runner's identity for this connection: unique, assigned by the
+  // controller, and never reused (a reconnecting runner gets a new one).
+  // Opaque to the runner.
+  string runner_id = 2;
 }
 
 // Asks a runner to run one attempt of a step.

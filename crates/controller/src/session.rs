@@ -1,8 +1,11 @@
 //! The controller's side of a runner's `Session` stream.
 //!
 //! A runner opens one long-lived, two-way stream and must send `Hello` first,
-//! within [`HELLO_TIMEOUT`]. The controller validates it, answers `Welcome`,
-//! and keeps the stream open: it is how steps will be dispatched (Block 4.5).
+//! within [`HELLO_TIMEOUT`]. The controller validates it, assigns the runner a
+//! fresh ID (a UUID v7, new on every connection and never reused), answers
+//! `Welcome` with it, and keeps the stream open: it is how steps will be
+//! dispatched (Block 4.5). The ID, not the runner's chosen name, identifies
+//! the runner; names need not be unique.
 //! For now nothing else is expected from the runner, so any further message
 //! ends its session, as does the runner going away.
 //!
@@ -17,6 +20,7 @@ use std::time::Duration;
 use tokio::sync::mpsc;
 use tokio_stream::wrappers::ReceiverStream;
 use tonic::{Request, Response, Status, Streaming};
+use uuid::Uuid;
 
 /// How long a runner has to send `Hello` after opening its session.
 pub const HELLO_TIMEOUT: Duration = Duration::from_secs(10);
@@ -71,22 +75,33 @@ impl RunnerService for RunnerSessions {
             .inspect_err(|status| {
                 tracing::warn!(?peer, reason = status.message(), "runner handshake failed");
             })?;
+        let runner_id = Uuid::now_v7().to_string();
         tracing::info!(
             runner = name,
+            runner_id,
             runner_version = version,
             ?peer,
             "runner registered"
         );
 
-        // Built directly: our own version is a trusted, valid label.
+        // Built directly: our own version and a UUID are trusted, valid labels.
         let welcome = v1::Welcome {
             controller_version: env!("CARGO_PKG_VERSION").to_owned(),
+            runner_id: runner_id.clone(),
         };
         let (sender, receiver) = mpsc::channel(OUTBOUND_BUFFER);
         // Can't fail: the channel is new, so it has room, and its receiver
         // is alive (returned below).
         let _ = sender.try_send(Ok(welcome.into()));
-        tokio::spawn(watch_session(inbound, sender, name, peer));
+        tokio::spawn(watch_session(
+            inbound,
+            sender,
+            Runner {
+                name,
+                id: runner_id,
+                peer,
+            },
+        ));
         Ok(Response::new(ReceiverStream::new(receiver)))
     }
 }
@@ -108,19 +123,30 @@ async fn receive_hello(
     }
 }
 
+/// Who a session belongs to, for its log lines.
+struct Runner {
+    /// The name the runner chose.
+    name: String,
+    /// The ID the controller assigned it.
+    id: String,
+    /// Where it connected from, if known.
+    peer: Option<SocketAddr>,
+}
+
 /// Holds a registered runner's session open until the runner goes away or
 /// sends a message, which nothing asks it to do yet. Returning drops
 /// `sender`, which ends the stream to the runner.
 async fn watch_session(
     mut inbound: Streaming<v1::RunnerMessage>,
     sender: mpsc::Sender<Outbound>,
-    runner: String,
-    peer: Option<SocketAddr>,
+    runner: Runner,
 ) {
+    let Runner { name, id, peer } = runner;
     match inbound.message().await {
         Ok(Some(_)) => {
             tracing::warn!(
-                runner,
+                runner = name,
+                runner_id = id,
                 ?peer,
                 "unexpected message from runner; ending its session"
             );
@@ -133,7 +159,13 @@ async fn watch_session(
         // The runner closed its side (`Ok(None)`) or the connection failed.
         ended => {
             let error = ended.err().map(|status| status.message().to_owned());
-            tracing::info!(runner, ?peer, ?error, "runner disconnected");
+            tracing::info!(
+                runner = name,
+                runner_id = id,
+                ?peer,
+                ?error,
+                "runner disconnected"
+            );
         }
     }
 }

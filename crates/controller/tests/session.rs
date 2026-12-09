@@ -116,14 +116,37 @@ fn output_line() -> v1::RunnerMessage {
     }
 }
 
-#[tokio::test]
-async fn hello_is_answered_with_welcome() -> TestResult {
-    let (_sender, result) = open_session(vec![hello("build-01")?]).await?;
+/// Opens a session as a runner named `name` and returns the controller's
+/// version and the runner ID from its `Welcome`, plus the sender that keeps
+/// the session open.
+async fn register(
+    address: SocketAddr,
+    name: &str,
+) -> TestResult<(String, String, mpsc::Sender<v1::RunnerMessage>)> {
+    let header = Some(format!("Bearer {TOKEN}"));
+    let (sender, result) = open_session_at(address, header, vec![hello(name)?]).await?;
     let first = result?.message().await?.and_then(|message| message.message);
     let Some(Message::Welcome(welcome)) = first else {
-        panic!("expected Welcome, got {first:?}");
+        return Err(format!("expected Welcome, got {first:?}").into());
     };
-    assert_eq!(welcome.into_parts()?, env!("CARGO_PKG_VERSION"));
+    let (version, id) = welcome.into_parts()?;
+    Ok((version, id, sender))
+}
+
+#[tokio::test]
+async fn hello_is_answered_with_welcome_and_a_runner_id() -> TestResult {
+    let (version, id, _sender) = register(start_server()?, "build-01").await?;
+    assert_eq!(version, env!("CARGO_PKG_VERSION"));
+    assert_eq!(uuid::Uuid::parse_str(&id)?.get_version_num(), 7);
+    Ok(())
+}
+
+#[tokio::test]
+async fn runners_with_the_same_name_get_different_ids() -> TestResult {
+    let address = start_server()?;
+    let (_, first, _first_sender) = register(address, "build-01").await?;
+    let (_, second, _second_sender) = register(address, "build-01").await?;
+    assert_ne!(first, second);
     Ok(())
 }
 
@@ -262,8 +285,8 @@ async fn the_binary_logs_rejections_and_registrations() -> TestResult {
     assert!(child.wait().await?.success());
     for expected in [
         "rejected a runner call: missing or wrong token",
-        "runner registered runner=\"build-01\"",
-        "runner disconnected runner=\"build-01\"",
+        "runner registered runner=\"build-01\" runner_id=",
+        "runner disconnected runner=\"build-01\" runner_id=",
     ] {
         assert!(rest.contains(expected), "missing {expected:?} in:\n{rest}");
     }
